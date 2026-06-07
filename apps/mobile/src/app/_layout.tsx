@@ -1,13 +1,17 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
-import { useColorScheme } from "react-native";
+import { DarkTheme, DefaultTheme, ThemeProvider, Stack } from "expo-router";
+import { StatusBar, useColorScheme } from "react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+// import { useEffect, useState } from "react";
 
 import "@/global.css";
 
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import AppTabs from "@/components/app-tabs";
 import { Colors } from "@/constants/theme";
+import { SafeAreaView } from "react-native-safe-area-context";
+// import AnimatedSplashOverlay from "@/components/ui/AnimatedSplashOverlay";
 
-export default function TabLayout() {
+const queryClient = new QueryClient();
+
+export default function RootLayout() {
   const colorScheme = useColorScheme();
   const appTheme = colorScheme === "dark" ? Colors.dark : Colors.light;
   const navigationTheme = {
@@ -22,10 +26,29 @@ export default function TabLayout() {
     },
   };
 
+  // const [loading, setLoading] = useState(true);
+
+  // useEffect(() => {
+  //   const timer = setTimeout(() => {
+  //     setLoading(false);
+  //   }, 2000);
+
+  //   return () => clearTimeout(timer);
+  // }, []);
+
   return (
     <ThemeProvider value={navigationTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: appTheme.background }}>
+          <StatusBar
+            barStyle={
+              colorScheme === "light" ? "dark-content" : "light-content"
+            }
+          />
+          {/* <AnimatedSplashOverlay visible={loading} /> */}
+          <Stack screenOptions={{ headerShown: false }} />
+        </SafeAreaView>
+      </QueryClientProvider>
     </ThemeProvider>
   );
 }

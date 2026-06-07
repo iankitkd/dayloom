@@ -39,7 +39,7 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
   return (
     <Pressable {...props} className="active:opacity-70">
       <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
+        background={isFocused ? 'backgroundSelected' : 'backgroundElement'}
         className="rounded-2xl px-4 py-1">
         <ThemedText
           type="small"
@@ -58,7 +58,7 @@ export function CustomTabList(props: TabListProps) {
       {...props}
       className="absolute w-full flex-row items-center justify-center p-4">
       <ThemedView
-        type="backgroundElement"
+        background="backgroundElement"
         className="w-full max-w-[720px] flex-row items-center gap-2 rounded-[32px] px-4 py-2">
         <ThemedText type="smallBold" className="mr-auto">
           Dayloom

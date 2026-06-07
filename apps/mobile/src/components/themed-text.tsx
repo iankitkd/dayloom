@@ -1,104 +1,128 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { Platform, StyleSheet, Text, TextProps } from "react-native";
 
-import { Fonts, ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Fonts, ThemeColor } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 
 export type ThemedTextProps = TextProps & {
   type?:
-    | 'default'
-    | 'title'
-    | 'small'
-    | 'smallBold'
-    | 'subtitle'
-    | 'sectionTitle'
-    | 'metric'
-    | 'label'
-    | 'link'
-    | 'linkPrimary'
-    | 'code';
+  | "default"
+  | "title"
+  | "small"
+  | "smallBold"
+  | "subtitle"
+  | "sectionTitle"
+  | "metric"
+  | "label"
+  | "link"
+  | "linkPrimary"
+  | "code";
   themeColor?: ThemeColor;
+  className?: string;
 };
 
-export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
+export function ThemedText({
+  style,
+  type = "default",
+  themeColor = "text",
+  className,
+  ...props
+}: ThemedTextProps) {
   const theme = useTheme();
 
   return (
     <Text
+      className={className}
+      allowFontScaling
       style={[
-        { color: theme[themeColor ?? 'text'] },
-        type === 'default' && styles.default,
-        type === 'title' && styles.title,
-        type === 'small' && styles.small,
-        type === 'smallBold' && styles.smallBold,
-        type === 'subtitle' && styles.subtitle,
-        type === 'sectionTitle' && styles.sectionTitle,
-        type === 'metric' && styles.metric,
-        type === 'label' && styles.label,
-        type === 'link' && styles.link,
-        type === 'linkPrimary' && styles.linkPrimary,
-        type === 'code' && styles.code,
+        {
+          color: theme[themeColor],
+        },
+        styles.base,
+        styles[type],
         style,
       ]}
-      {...rest}
+      {...props}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
+  base: {
+    fontFamily: Fonts.sans,
   },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
+
   default: {
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: 500,
+    fontWeight: "500",
   },
+
+  small: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
+  },
+
+  smallBold: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "700",
+  },
+
   title: {
-    fontFamily: Fonts.sans,
-    fontSize: 42,
-    fontWeight: 600,
-    lineHeight: 48,
+    fontSize: 40,
+    lineHeight: 46,
+    fontWeight: "700",
+    letterSpacing: -1,
   },
+
   subtitle: {
     fontSize: 28,
-    lineHeight: 36,
-    fontWeight: 600,
+    lineHeight: 34,
+    fontWeight: "600",
+    letterSpacing: -0.5,
   },
+
   sectionTitle: {
     fontSize: 20,
     lineHeight: 28,
-    fontWeight: 700,
+    fontWeight: "700",
   },
+
   metric: {
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: 700,
+    fontSize: 32,
+    lineHeight: 38,
+    fontWeight: "700",
+    letterSpacing: -1,
   },
+
   label: {
     fontSize: 12,
     lineHeight: 16,
-    fontWeight: 700,
-    textTransform: 'uppercase',
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
   },
+
   link: {
-    lineHeight: 30,
     fontSize: 14,
+    lineHeight: 22,
+    textDecorationLine: "underline",
   },
+
   linkPrimary: {
-    lineHeight: 30,
     fontSize: 14,
-    color: '#1F6F55',
+    lineHeight: 22,
+    fontWeight: "600",
   },
+
   code: {
     fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: Platform.select({
+      ios: "500",
+      android: "700",
+      default: "500",
+    }),
   },
 });

@@ -23,7 +23,7 @@ export default function NotesScreen() {
             A quiet starting point for memory, reflection, and AI-searchable context.
           </ThemedText>
 
-          <ThemedView type="backgroundElement" className="min-h-[180px] gap-4 rounded-2xl p-4">
+          <ThemedView background="backgroundElement" className="min-h-[180px] gap-4 rounded-2xl p-4">
             <ThemedText type="sectionTitle">Daily note</ThemedText>
             <ThemedText themeColor="textSecondary">
               What matters today? Capture thoughts, decisions, and the context future you will need.
@@ -32,7 +32,7 @@ export default function NotesScreen() {
 
           <View className="gap-2">
             {notes.map((note) => (
-              <ThemedView key={note} type="primarySoft" className="rounded-2xl p-4">
+              <ThemedView key={note} background="primarySoft" className="rounded-2xl p-4">
                 <ThemedText type="smallBold">{note}</ThemedText>
               </ThemedView>
             ))}

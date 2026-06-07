@@ -8,11 +8,11 @@
     "scheme": "dayloom",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "adaptiveIcon": {
-          "backgroundColor": "#DDEDE5",
+        "backgroundColor": "#DDEDE5",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -42,10 +42,11 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
+    "owner": "iankitkd",
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "41129805-b672-4bf4-bde8-4c78bcd1e091"
+        "projectId": "c05f2151-0f6c-40d5-965c-39221f0828e7"
       }
     }
   }

@@ -25,7 +25,7 @@ export default function TasksScreen() {
           </ThemedText>
 
           {taskGroups.map((group) => (
-            <ThemedView key={group.title} type="backgroundElement" className="gap-4 rounded-2xl p-4">
+            <ThemedView key={group.title} background="backgroundElement" className="gap-4 rounded-2xl p-4">
               <ThemedText type="sectionTitle">{group.title}</ThemedText>
               {group.items.map((item) => (
                 <View key={item} className="flex-row items-center gap-2">

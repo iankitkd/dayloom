@@ -27,7 +27,7 @@ export default function InsightsScreen() {
             {metrics.map((metric) => (
               <ThemedView
                 key={metric.label}
-                type="backgroundElement"
+                background="backgroundElement"
                 className="min-h-[104px] flex-1 justify-between rounded-2xl p-4">
                 <ThemedText type="label" themeColor="textSecondary">
                   {metric.label}
@@ -37,7 +37,7 @@ export default function InsightsScreen() {
             ))}
           </View>
 
-          <ThemedView type="accentSoft" className="gap-2 rounded-2xl p-4">
+          <ThemedView background="accentSoft" className="gap-2 rounded-2xl p-4">
             <ThemedText type="sectionTitle">Suggested next action</ThemedText>
             <ThemedText themeColor="textSecondary">
               Protect one deep work block before adding more tasks. Your schedule is already dense

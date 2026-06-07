@@ -3,3 +3,66 @@
 @import "tailwindcss/utilities.css";
 
 @import "nativewind/theme";
+
+@theme {
+  --color-primary: var(--color-primary);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-background: var(--color-background);
+  --color-background-element: var(--color-background-element);
+  --color-background-selected: var(--color-background-selected);
+  --color-border: var(--color-border);
+  --color-text: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+}
+
+:root {
+  --color-primary: #2F6E5B;
+  --color-primary-soft: #DCEBE4;
+  --color-background: #F6F4EE;
+  --color-background-element: #FFFFFF;
+  --color-background-selected: #E8F1EC;
+  --color-border: #E5E7EB;
+  --color-text: #1D1D1F;
+  --color-text-secondary: #6B7280;
+  --color-accent: #C9734F;
+  --color-accent-soft: #F4E1D8;
+  --color-success: #3FA26A;
+  --color-warning: #D29A2E;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #7CC7A5;
+    --color-primary-soft: #1F3A32;
+    --color-background: #0F1115;
+    --color-background-element: #171A21;
+    --color-background-selected: #1F2937;
+    --color-border: #2A2F3A;
+    --color-text: #F3F4F6;
+    --color-text-secondary: #9CA3AF;
+    --color-accent: #E6A37A;
+    --color-accent-soft: #3D2A24;
+    --color-success: #4ADE80;
+    --color-warning: #FBBF24;
+  }
+}
+
+.dark {
+  --color-primary: #7CC7A5;
+  --color-primary-soft: #1F3A32;
+  --color-background: #0F1115;
+  --color-background-element: #171A21;
+  --color-background-selected: #1F2937;
+  --color-border: #2A2F3A;
+  --color-text: #F3F4F6;
+  --color-text-secondary: #9CA3AF;
+  --color-accent: #E6A37A;
+  --color-accent-soft: #3D2A24;
+  --color-success: #4ADE80;
+  --color-warning: #FBBF24;
+}
+

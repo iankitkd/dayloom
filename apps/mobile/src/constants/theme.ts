@@ -21,23 +21,23 @@ export const Colors = {
     warning: "#D29A2E",
   },
   dark: {
-    text: "#F5F5F4",
-    textSecondary: "#A1A1AA",
+    text: "#F3F4F6",
+    textSecondary: "#9CA3AF",
 
-    background: "#111715",
-    backgroundElement: "#1A221F",
-    backgroundSelected: "#24312B",
+    background: "#0F1115",
+    backgroundElement: "#171A21",
+    backgroundSelected: "#1F2937",
 
-    border: "#2D3A35",
+    border: "#2A2F3A",
 
-    primary: "#8BC7AE",
-    primarySoft: "#21352C",
+    primary: "#7CC7A5",
+    primarySoft: "#1F3A32",
 
-    accent: "#E3A07A",
-    accentSoft: "#402B24",
+    accent: "#E6A37A",
+    accentSoft: "#3D2A24",
 
-    success: "#6FD19B",
-    warning: "#E6B85C",
+    success: "#4ADE80",
+    warning: "#FBBF24",
   },
 } as const;
 
