@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String?  // Nullable for Google OAuth users
+  firstName    String?
+  lastName     String?
+  avatarUrl    String?
+  googleId     String?  @unique
+  role         Role     @default(USER)
+  refreshToken String?  // Stored as a hashed value for security
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}

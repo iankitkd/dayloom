@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Image,
   KeyboardAvoidingView,
@@ -12,29 +12,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
 
+import * as WebBrowser from "expo-web-browser";
+import * as Google from "expo-auth-session/providers/google";
+
 import { useAuthStore } from "@/store/auth.store";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
+import { authApi } from "@/api/auth";
+
+WebBrowser.maybeCompleteAuthSession();
 
 // Define register validation schema using Zod
 const schema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.email("Please enter a valid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  // confirmPassword: z
-  //   .string()
-  //   .min(6, "Confirm password must be at least 6 characters"),
-  // agreeToTerms: z.boolean().refine((val) => val === true, {
-  //   message: "You must agree to the Terms & Privacy Policy",
-  // }),
 });
-// .refine((data) => data.password === data.confirmPassword, {
-//   message: "Passwords do not match",
-//   path: ["confirmPassword"],
-// });
 
 type FormData = z.infer<typeof schema>;
 
@@ -44,6 +40,40 @@ export default function RegisterScreen() {
   const setAuth = useAuthStore((s) => s.setAuth);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+
+  // Configure Google Auth Request
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
+  });
+
+  // Watch for Google Sign-In redirect response
+  useEffect(() => {
+    if (response?.type === "success" && response.authentication) {
+      const { idToken } = response.authentication;
+      if (idToken) {
+        handleGoogleLoginWithToken(idToken);
+      }
+    }
+  }, [response]);
+
+  const handleGoogleLoginWithToken = async (idToken: string) => {
+    setIsLoading(true);
+    setAuthError(null);
+    try {
+      const data = await authApi.googleLogin(idToken);
+      const { user, accessToken, refreshToken } = data;
+      setAuth(user, accessToken, refreshToken);
+      router.replace("/(root)");
+    } catch (err: any) {
+      setAuthError(
+        err?.response?.data?.message || "Google Authentication with backend failed"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const {
     control,
@@ -64,20 +94,13 @@ export default function RegisterScreen() {
     setIsLoading(true);
     setAuthError(null);
     try {
-      // Mimic authentication registration process
-      // const response = await api.post("/auth/register", data);
-      // const { user, accessToken } = response.data;
-      // await saveAuthToken(accessToken);
-      // setAuth(user, accessToken);
-
-      // Temporary simulated delay for premium feel
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-
-      setAuth({ id: "2", email: data.email }, "dummy-token-register");
+      const res = await authApi.signup(data);
+      const { user, accessToken, refreshToken } = res;
+      setAuth(user, accessToken, refreshToken);
       router.replace("/(root)");
     } catch (error: any) {
       setAuthError(
-        error?.response?.data?.message || "Registration failed. Try again.",
+        error?.response?.data?.message || "Registration failed. Please try again.",
       );
     } finally {
       setIsLoading(false);
@@ -88,15 +111,13 @@ export default function RegisterScreen() {
     setIsLoading(true);
     setAuthError(null);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setAuth(
-        { id: "google-2", email: "googleuser@dayloom.com" },
-        "google-dummy-token",
-      );
-      router.replace("/(root)");
-    } catch (err) {
+      // Trigger native browser Google Sign-in flow
+      const result = await promptAsync();
+      if (result.type !== "success") {
+        setIsLoading(false);
+      }
+    } catch (err: any) {
       setAuthError("Google registration failed. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -118,8 +139,8 @@ export default function RegisterScreen() {
             background="primarySoft"
           >
             <Image
-              source={require("@/assets/images/android-icon-foreground.png")}
-              className="w-14 h-14"
+              source={require("@/assets/images/icon.png")}
+              className="w-16 h-16 rounded-full"
               resizeMode="contain"
             />
           </ThemedView>

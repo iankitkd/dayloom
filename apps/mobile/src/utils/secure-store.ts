@@ -1,34 +1,60 @@
 import * as SecureStore from "expo-secure-store";
 
-const TOKEN_KEY = "user_session_token";
+const ACCESS_TOKEN_KEY = "user_access_token";
+const REFRESH_TOKEN_KEY = "user_refresh_token";
 
-// Saving an authentication token safely
-export async function saveAuthToken(token: string): Promise<void> {
+// Manage Access Token
+export async function saveAccessToken(token: string): Promise<void> {
   try {
-    await SecureStore.setItemAsync(TOKEN_KEY, token, {
+    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token, {
       keychainAccessible: SecureStore.WHEN_UNLOCKED,
     });
   } catch (error) {
-    console.error("Failed to encrypt and store token:", error);
+    console.error("Failed to encrypt and store access token:", error);
   }
 }
 
-// Extracting the token during application boot
-export async function getAuthToken(): Promise<string | null> {
+export async function getAccessToken(): Promise<string | null> {
   try {
-    const token = await SecureStore.getItemAsync(TOKEN_KEY);
-    return token;
+    return await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
   } catch (error) {
-    console.error("Failed to decrypt and read token:", error);
+    console.error("Failed to decrypt and read access token:", error);
     return null;
   }
 }
 
-// Removing the token (crucial for logout functionality)
-export async function deleteAuthToken(): Promise<void> {
+export async function deleteAccessToken(): Promise<void> {
   try {
-    await SecureStore.deleteItemAsync(TOKEN_KEY);
+    await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
   } catch (error) {
-    console.error("Failed to delete token:", error);
+    console.error("Failed to delete access token:", error);
+  }
+}
+
+// Manage Refresh Token
+export async function saveRefreshToken(token: string): Promise<void> {
+  try {
+    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token, {
+      keychainAccessible: SecureStore.WHEN_UNLOCKED,
+    });
+  } catch (error) {
+    console.error("Failed to encrypt and store refresh token:", error);
+  }
+}
+
+export async function getRefreshToken(): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+  } catch (error) {
+    console.error("Failed to decrypt and read refresh token:", error);
+    return null;
+  }
+}
+
+export async function deleteRefreshToken(): Promise<void> {
+  try {
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+  } catch (error) {
+    console.error("Failed to delete refresh token:", error);
   }
 }

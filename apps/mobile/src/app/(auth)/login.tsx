@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Image,
   KeyboardAvoidingView,
@@ -12,17 +12,27 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
 
+import * as WebBrowser from "expo-web-browser";
+import * as Google from "expo-auth-session/providers/google";
+
 import { useAuthStore } from "@/store/auth.store";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
+import { authApi } from "@/api/auth";
+
+WebBrowser.maybeCompleteAuthSession();
+
+// const redirectUri = makeRedirectUri({
+//   scheme: 'dayloom',
+// });
 
 // Define a login validation schema using Zod
 const schema = z.object({
   email: z.email("Please enter a valid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(1, "Password is required"),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -33,6 +43,40 @@ export default function LoginScreen() {
   const setAuth = useAuthStore((s) => s.setAuth);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+
+  // Configure Google Auth Request
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
+  });
+
+  // Watch for Google Sign-In redirect response
+  useEffect(() => {
+    if (response?.type === "success" && response.authentication) {
+      const { idToken } = response.authentication;
+      if (idToken) {
+        handleGoogleLoginWithToken(idToken);
+      }
+    }
+  }, [response]);
+
+  const handleGoogleLoginWithToken = async (idToken: string) => {
+    setIsLoading(true);
+    setAuthError(null);
+    try {
+      const data = await authApi.googleLogin(idToken);
+      const { user, accessToken, refreshToken } = data;
+      setAuth(user, accessToken, refreshToken);
+      router.replace("/(root)");
+    } catch (err: any) {
+      setAuthError(
+        err?.response?.data?.message || "Google Authentication with backend failed"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const {
     control,
@@ -50,17 +94,9 @@ export default function LoginScreen() {
     setIsLoading(true);
     setAuthError(null);
     try {
-      // Mimic authentication process or handle actual login
-      // const response = await api.post("/auth/login", data);
-      // const { user, accessToken } = response.data;
-      // await saveAuthToken(accessToken);
-      // setAuth(user, accessToken);
-
-      // Temporary simulated delay for premium feel
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-
-      // Temporary fallback user creation
-      setAuth({ id: "1", email: data.email }, "dummy-token");
+      const res = await authApi.login(data);
+      const { user, accessToken, refreshToken } = res;
+      setAuth(user, accessToken, refreshToken);
       router.replace("/(root)");
     } catch (error: any) {
       setAuthError(
@@ -75,15 +111,13 @@ export default function LoginScreen() {
     setIsLoading(true);
     setAuthError(null);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setAuth(
-        { id: "google-1", email: "googleuser@dayloom.com" },
-        "google-dummy-token",
-      );
-      router.replace("/(root)");
+      // Trigger native browser Google Sign-in flow
+      const result = await promptAsync();
+      if (result.type !== "success") {
+        setIsLoading(false);
+      }
     } catch (err: any) {
       setAuthError("Google Sign-In failed. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -99,17 +133,11 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* Logo & Header Section */}
-        <ThemedView
-          className="items-center mt-4 mb-6"
-          style={{ backgroundColor: "transparent" }}
-        >
-          <ThemedView
-            className="w-17 h-17 rounded-full justify-center items-center mb-3"
-            background="primarySoft"
-          >
+        <ThemedView className="items-center mt-4 mb-6">
+          <ThemedView className="w-16 h-16 rounded-full justify-center items-center mb-3">
             <Image
-              source={require("@/assets/images/android-icon-foreground.png")}
-              className="w-14 h-14"
+              source={require("@/assets/images/icon.png")}
+              className="w-16 h-16 rounded-full"
               resizeMode="contain"
             />
             {/* <Ionicons name="sunny-sharp" size={32} color={theme.primary} /> */}
@@ -126,10 +154,7 @@ export default function LoginScreen() {
         </ThemedView>
 
         {/* Form Fields Card */}
-        <ThemedView
-          className="flex-1 justify-center w-full"
-          style={{ backgroundColor: "transparent" }}
-        >
+        <ThemedView className="flex-1 justify-center w-full">
           <ThemedText type="sectionTitle" className="mb-6">
             Welcome Back
           </ThemedText>
