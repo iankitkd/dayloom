@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { deleteAccessToken, deleteRefreshToken, saveAccessToken, saveRefreshToken } from "@/utils/secure-store";
+import { deleteTokens, saveAccessToken, saveRefreshToken } from "@/lib/auth";
 
 export type User = {
   id: string;
@@ -12,7 +12,6 @@ export type User = {
 
 type AuthState = {
   user: User | null;
-  accessToken: string | null;
   isInitialized: boolean;
 
   setAuth: (user: User, token: string, refreshToken?: string) => void;
@@ -22,7 +21,6 @@ type AuthState = {
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  accessToken: null,
   isInitialized: false,
 
   setAuth: (user, token, refreshToken) => {
@@ -33,17 +31,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     set({
       user,
-      accessToken: token,
     });
   },
 
   logout: () => {
     // Clear storage in the background
-    deleteAccessToken();
-    deleteRefreshToken();
+    deleteTokens();
     set({
       user: null,
-      accessToken: null,
     });
   },
 

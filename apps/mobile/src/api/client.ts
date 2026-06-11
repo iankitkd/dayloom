@@ -1,11 +1,8 @@
 import {
   getAccessToken,
   getRefreshToken,
-  saveAccessToken,
-  saveRefreshToken,
-  deleteAccessToken,
-  deleteRefreshToken,
-} from "@/utils/secure-store";
+  saveTokens,
+} from "@/lib/auth";
 import { useAuthStore } from "@/store/auth.store";
 import axios, { create } from "axios";
 import Constants from "expo-constants";
@@ -23,8 +20,11 @@ const getBaseUrl = () => {
   return `http://${ip}:3000`;
 };
 
+const BASE_URL = getBaseUrl();
+
 export const api = create({
-  baseURL: getBaseUrl(),
+  baseURL: BASE_URL,
+  timeout: 10000,
 });
 
 // Request interceptor to append authorization bearer token
@@ -35,6 +35,7 @@ api.interceptors.request.use(async (config) => {
   }
   return config;
 });
+
 
 // Response interceptor to handle token refresh automatically
 let isRefreshing = false;
@@ -71,11 +72,10 @@ api.interceptors.response.use(
     // If refresh itself fails with 401, clean up locally and log out
     if (originalRequest.url?.includes("/auth/refresh")) {
       useAuthStore.getState().logout();
-      await deleteAccessToken();
-      await deleteRefreshToken();
       return Promise.reject(error);
     }
 
+    // Wait in queue until refresh finishes
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject });
@@ -87,6 +87,7 @@ api.interceptors.response.use(
         .catch((err) => Promise.reject(err));
     }
 
+    // starting refresh
     originalRequest._retry = true;
     isRefreshing = true;
 
@@ -98,26 +99,16 @@ api.interceptors.response.use(
 
       // Execute refresh endpoint using raw axios to avoid interceptor recursion
       const refreshResponse = await axios.post(
-        `${getBaseUrl()}/auth/refresh`,
-        {},
+        `${BASE_URL}/auth/refresh`,
         {
-          headers: {
-            Authorization: `Bearer ${refreshToken}`,
-          },
+          refreshToken,
         }
       );
 
       const { accessToken: newAccessToken, refreshToken: newRefreshToken } = refreshResponse.data;
 
       // Update SecureStore tokens
-      await saveAccessToken(newAccessToken);
-      await saveRefreshToken(newRefreshToken);
-
-      // Update Zustand store
-      const user = useAuthStore.getState().user;
-      if (user) {
-        useAuthStore.getState().setAuth(user, newAccessToken);
-      }
+      await saveTokens(newAccessToken, newRefreshToken);
 
       processQueue(null, newAccessToken);
 
@@ -127,8 +118,6 @@ api.interceptors.response.use(
     } catch (refreshError) {
       processQueue(refreshError, null);
       useAuthStore.getState().logout();
-      await deleteAccessToken();
-      await deleteRefreshToken();
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;

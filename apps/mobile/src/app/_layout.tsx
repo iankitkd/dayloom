@@ -8,11 +8,11 @@ import "@/global.css";
 import { Colors } from "@/constants/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "@/store/auth.store";
-import { getAccessToken, getRefreshToken } from "@/utils/secure-store";
+import { getAccessToken, getTokens } from "@/lib/auth";
 import { authApi } from "@/api/auth";
 
 // Prevent the splash screen from auto-hiding until we check session
-SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.preventAutoHideAsync().catch(() => { });
 
 const queryClient = new QueryClient();
 
@@ -36,8 +36,7 @@ export default function RootLayout() {
   useEffect(() => {
     async function restoreSession() {
       try {
-        const accessToken = await getAccessToken();
-        const refreshToken = await getRefreshToken();
+        const { accessToken, refreshToken } = await getTokens();
 
         if (accessToken || refreshToken) {
           const user = await authApi.getMe();
@@ -50,7 +49,7 @@ export default function RootLayout() {
       } finally {
         setInitialized(true);
         // Hide splash screen since auth check is done
-        await SplashScreen.hideAsync().catch(() => {});
+        await SplashScreen.hideAsync().catch(() => { });
       }
     }
 

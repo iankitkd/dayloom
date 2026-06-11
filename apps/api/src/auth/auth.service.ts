@@ -81,10 +81,19 @@ export class AuthService {
 
   async googleLogin(idToken: string) {
     try {
-      const googleClientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+      if (!idToken) {
+        throw new UnauthorizedException('No ID token provided');
+      }
+
+      const webClientId = this.configService.get<string>('GOOGLE_CLIENT_ID') || '';
+      const androidClientId = this.configService.get<string>('GOOGLE_ANDROID_CLIENT_ID') || '';
+      const iosClientId = this.configService.get<string>('GOOGLE_IOS_CLIENT_ID') || '';
+
+      // Verify Google ID token
+      // Allow any of the configured client IDs as the audience
       const ticket = await this.googleClient.verifyIdToken({
         idToken,
-        audience: googleClientId,
+        audience: [webClientId, androidClientId, iosClientId].filter(Boolean),
       });
 
       const payload = ticket.getPayload();
@@ -111,9 +120,9 @@ export class AuthService {
         }
       }
 
-      const tokens = await this.getTokens(user.id, user.email, user.role);
-      await this.updateRefreshToken(user.id, tokens.refreshToken);
-      return { user: this.excludePassword(user), ...tokens };
+      const authTokens = await this.getTokens(user.id, user.email, user.role);
+      await this.updateRefreshToken(user.id, authTokens.refreshToken);
+      return { user: this.excludePassword(user), ...authTokens };
     } catch (error) {
       throw new UnauthorizedException('Google authentication failed');
     }
@@ -135,7 +144,7 @@ export class AuthService {
         { sub: userId, email, role },
         {
           secret: refreshSecret,
-          expiresIn: '7d',
+          expiresIn: '30d',
         },
       ),
     ]);

@@ -12,9 +12,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
 
-import * as WebBrowser from "expo-web-browser";
-import * as Google from "expo-auth-session/providers/google";
-
 import { useAuthStore } from "@/store/auth.store";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
@@ -22,12 +19,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
 import { authApi } from "@/api/auth";
-
-WebBrowser.maybeCompleteAuthSession();
-
-// const redirectUri = makeRedirectUri({
-//   scheme: 'dayloom',
-// });
+import { useGoogleAuth } from "@/hooks/use-google-auth";
 
 // Define a login validation schema using Zod
 const schema = z.object({
@@ -44,39 +36,13 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  // Configure Google Auth Request
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
-  });
+  const { promptAsync, googleAuthError, googleIsLoading } = useGoogleAuth();
 
-  // Watch for Google Sign-In redirect response
   useEffect(() => {
-    if (response?.type === "success" && response.authentication) {
-      const { idToken } = response.authentication;
-      if (idToken) {
-        handleGoogleLoginWithToken(idToken);
-      }
-    }
-  }, [response]);
+    setIsLoading(googleIsLoading);
+    setAuthError(googleAuthError);
+  }, [googleAuthError, googleIsLoading])
 
-  const handleGoogleLoginWithToken = async (idToken: string) => {
-    setIsLoading(true);
-    setAuthError(null);
-    try {
-      const data = await authApi.googleLogin(idToken);
-      const { user, accessToken, refreshToken } = data;
-      setAuth(user, accessToken, refreshToken);
-      router.replace("/(root)");
-    } catch (err: any) {
-      setAuthError(
-        err?.response?.data?.message || "Google Authentication with backend failed"
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const {
     control,
