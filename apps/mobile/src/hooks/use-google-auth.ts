@@ -25,7 +25,6 @@ export function useGoogleAuth() {
     try {
       await GoogleSignin.hasPlayServices();
 
-      await GoogleSignin.revokeAccess();
       await GoogleSignin.signOut();
 
       const userInfo = await GoogleSignin.signIn();
@@ -41,7 +40,7 @@ export function useGoogleAuth() {
       const data = await authApi.googleLogin(idToken);
       const { user, accessToken, refreshToken } = data;
       setAuth(user, accessToken, refreshToken);
-      router.replace("/(root)");
+      router.replace("/(protected)/(tabs)");
       return { type: 'success' };
     } catch (error: any) {
       let message = "Google Authentication failed";

@@ -117,7 +117,7 @@ export function Button({
         <ActivityIndicator size="small" color={textColor} />
       ) : (
         <View style={styles.contentContainer}>
-          {leftIcon && <View style={styles.leftIconContainer}>{leftIcon}</View>}
+          {leftIcon && <View style={(children || label) ? styles.leftIconContainer : ""}>{leftIcon}</View>}
 
           {children || label ? (
             <Text

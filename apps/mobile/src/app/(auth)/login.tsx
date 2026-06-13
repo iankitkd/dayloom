@@ -10,7 +10,6 @@ import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
-import { Ionicons, FontAwesome } from "@expo/vector-icons";
 
 import { useAuthStore } from "@/store/auth.store";
 import { ThemedView } from "@/components/themed-view";
@@ -20,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
 import { authApi } from "@/api/auth";
 import { useGoogleAuth } from "@/hooks/use-google-auth";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 
 // Define a login validation schema using Zod
 const schema = z.object({
@@ -63,7 +63,7 @@ export default function LoginScreen() {
       const res = await authApi.login(data);
       const { user, accessToken, refreshToken } = res;
       setAuth(user, accessToken, refreshToken);
-      router.replace("/(root)");
+      router.replace("/(protected)/(tabs)");
     } catch (error: any) {
       setAuthError(
         error?.response?.data?.message || "Invalid email or password",
@@ -106,7 +106,7 @@ export default function LoginScreen() {
               className="w-16 h-16 rounded-full"
               resizeMode="contain"
             />
-            {/* <Ionicons name="sunny-sharp" size={32} color={theme.primary} /> */}
+            {/* <MaterialDesignIcons name="sunny-sharp" size={32} color={theme.primary} /> */}
           </ThemedView>
           <ThemedText type="title" className="font-extrabold tracking-tight">
             Dayloom
@@ -130,7 +130,7 @@ export default function LoginScreen() {
               className="flex-row items-center p-3 rounded-xl mb-4"
               background="accentSoft"
             >
-              <Ionicons
+              <MaterialDesignIcons
                 name="alert-circle"
                 size={20}
                 color={theme.accent}
@@ -160,8 +160,8 @@ export default function LoginScreen() {
                 value={value}
                 error={errors.email?.message}
                 leftIcon={
-                  <Ionicons
-                    name="mail-outline"
+                  <MaterialDesignIcons
+                    name="email-outline"
                     size={20}
                     color={theme.textSecondary}
                   />
@@ -184,8 +184,8 @@ export default function LoginScreen() {
                 value={value}
                 error={errors.password?.message}
                 leftIcon={
-                  <Ionicons
-                    name="lock-closed-outline"
+                  <MaterialDesignIcons
+                    name="lock-outline"
                     size={20}
                     color={theme.textSecondary}
                   />
@@ -229,7 +229,7 @@ export default function LoginScreen() {
             onPress={handleGoogleLogin}
             className="mb-2"
             leftIcon={
-              <FontAwesome name="google" size={18} color={theme.text} />
+              <MaterialDesignIcons name="google" size={18} color={theme.text} />
             }
           >
             Continue with Google

@@ -10,10 +10,10 @@ import {
   View,
   ViewStyle,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
 import { Fonts } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 
 export interface TextInputProps extends RNTextInputProps {
   label?: string;
@@ -102,7 +102,7 @@ export function TextInput({
             style={styles.rightIcon}
             activeOpacity={0.7}
           >
-            <Ionicons
+            <MaterialDesignIcons
               name={isPasswordVisible ? "eye-off-outline" : "eye-outline"}
               size={20}
               color={theme.textSecondary}
