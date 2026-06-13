@@ -6,6 +6,8 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthMiddleware } from './common/middleware/auth.middleware';
+import { AiModule } from './ai/ai.module';
+import { NotesModule } from './notes/notes.module';
 
 @Module({
   imports: [
@@ -13,6 +15,8 @@ import { AuthMiddleware } from './common/middleware/auth.middleware';
     PrismaModule,
     UsersModule,
     AuthModule,
+    AiModule,
+    NotesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
