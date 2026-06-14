@@ -3,10 +3,7 @@ import {
   TextInput,
   Pressable,
   ActivityIndicator,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  View,
+  FlatList
 } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedView } from "@/components/themed-view";
@@ -15,6 +12,9 @@ import { notesApi, AskResponse } from "@/api/notes";
 import { useTheme } from "@/hooks/use-theme";
 import { AppHeader } from "@/components/app-header";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import { KeyboardStickyView, useKeyboardHandler } from "react-native-keyboard-controller";
+import { scheduleOnRN } from "react-native-worklets";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Message = {
   id: string;
@@ -26,6 +26,7 @@ type Message = {
 export default function AskAssistantScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
 
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -37,6 +38,21 @@ export default function AskAssistantScreen() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const flatListRef = useRef<FlatList>(null);
+
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  const scrollToBottom = () => {
+    flatListRef.current?.scrollToEnd({ animated: true });
+  };
+
+  useKeyboardHandler({
+    onEnd: (e) => {
+      'worklet';
+      scheduleOnRN(setKeyboardHeight, e.height);
+      scheduleOnRN(scrollToBottom);
+    },
+  });
+
 
   const handleSend = async () => {
     if (!query.trim() || loading) return;
@@ -52,7 +68,7 @@ export default function AskAssistantScreen() {
     setLoading(true);
 
     // Auto-scroll to bottom
-    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+    setTimeout(() => scrollToBottom, 100);
 
     try {
       const result = await notesApi.askSecondBrain(userMessage.text);
@@ -140,43 +156,42 @@ export default function AskAssistantScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={Platform.select({ ios: 0, android: 0 })}
-    >
-      <ThemedView className="flex-1">
-        {/* Navigation Bar */}
-        <AppHeader title="Second Brain Q&A" titleAllign="center" showBack={true} showBorder={true} />
+    <ThemedView className="flex-1">
+      {/* Navigation Bar */}
+      <AppHeader title="Second Brain Q&A" titleAllign="center" showBack={true} showBorder={true} />
 
-        {/* Chat List */}
-        <FlatList
-          ref={flatListRef}
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={renderMessage}
-          contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
-          ListFooterComponent={
-            loading ? (
-              <ThemedView className="flex-row mb-5">
-                <ThemedView
-                  className="w-7 h-7 rounded-full items-center justify-center mr-2 mt-1"
-                  style={{ backgroundColor: theme.primary }}
-                >
-                  <MaterialDesignIcons name="shimmer" size={16} color="#FFFFFF" />
-                </ThemedView>
-                <ThemedView
-                  className="rounded-2xl px-4 py-3 max-w-[85%]"
-                  style={{ backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }}
-                >
-                  <ActivityIndicator size="small" color={theme.primary} />
-                </ThemedView>
+      {/* Chat List */}
+      <FlatList
+        ref={flatListRef}
+        data={messages}
+        keyExtractor={(item) => item.id}
+        renderItem={renderMessage}
+        contentContainerStyle={{
+          padding: 16,
+          paddingBottom: keyboardHeight + 0,
+        }}
+        ListFooterComponent={
+          loading ? (
+            <ThemedView className="flex-row mb-5">
+              <ThemedView
+                className="w-7 h-7 rounded-full items-center justify-center mr-2 mt-1"
+                style={{ backgroundColor: theme.primary }}
+              >
+                <MaterialDesignIcons name="shimmer" size={16} color="#FFFFFF" />
               </ThemedView>
-            ) : null
-          }
-        />
+              <ThemedView
+                className="rounded-2xl px-4 py-3 max-w-[85%]"
+                style={{ backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }}
+              >
+                <ActivityIndicator size="small" color={theme.primary} />
+              </ThemedView>
+            </ThemedView>
+          ) : null
+        }
+      />
 
-        {/* Input Bar */}
+      {/* Input Bar */}
+      <KeyboardStickyView offset={{ opened: insets.bottom }}>
         <ThemedView className="flex-row items-center p-3 border-t" background="backgroundElement" style={{ borderTopColor: theme.border }}>
           <TextInput
             style={{ color: theme.text, borderColor: theme.border, borderWidth: 1, borderRadius: 20, height: 40, flex: 1, paddingHorizontal: 16, fontSize: 15, marginRight: 12 }}
@@ -196,7 +211,7 @@ export default function AskAssistantScreen() {
             <MaterialDesignIcons name="send" size={18} color={theme.background} />
           </Pressable>
         </ThemedView>
-      </ThemedView>
-    </KeyboardAvoidingView>
+      </KeyboardStickyView>
+    </ThemedView>
   );
 }

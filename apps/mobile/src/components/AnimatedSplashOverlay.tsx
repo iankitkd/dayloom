@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Animated, Easing, Image } from "react-native";
 import { cssInterop } from "react-native-css-interop";
 
-import { ThemedText } from "@/components/themed-text";
+// import { ThemedText } from "@/components/themed-text";
 
 cssInterop(Animated.View, { className: "style" });
 
@@ -46,7 +46,7 @@ export default function AnimatedSplashOverlay({ visible }: Props) {
   return (
     <Animated.View
       style={{ opacity }}
-      className="absolute inset-0 z-50 items-center justify-center bg-background"
+      className="absolute inset-0 z-50 items-center justify-center"
     >
       <Animated.View
         style={{
@@ -54,15 +54,13 @@ export default function AnimatedSplashOverlay({ visible }: Props) {
         }}
       >
         <Image
-          source={require("@/assets/images/splash-icon.png")}
-          className="h-28 w-28"
+          source={require("@/assets/images/android-icon-foreground.png")}
+          className="h-40 w-40"
           resizeMode="contain"
         />
       </Animated.View>
 
-      <ThemedText themeColor="text" className="mt-6 text-3xl font-bold">Dayloom</ThemedText>
-
-      <ThemedText themeColor="textSecondary" className="mt-2 text-sm">Reflect your journey</ThemedText>
+      {/* <ThemedText themeColor="text" className="mt-6 text-3xl font-bold">Dayloom</ThemedText> */}
     </Animated.View>
   );
 }

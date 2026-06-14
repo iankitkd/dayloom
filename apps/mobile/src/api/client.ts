@@ -29,6 +29,16 @@ export const api = create({
 
 // Request interceptor to append authorization bearer token
 api.interceptors.request.use(async (config) => {
+  // Do not append Authorization header for refresh or public endpoints
+  if (
+    config.url?.includes("/auth/refresh") ||
+    config.url?.includes("/auth/login") ||
+    config.url?.includes("/auth/signup") ||
+    config.url?.includes("/auth/google")
+  ) {
+    return config;
+  }
+
   const token = await getAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -97,9 +107,9 @@ api.interceptors.response.use(
         throw new Error("No refresh token stored");
       }
 
-      // Execute refresh endpoint using raw axios to avoid interceptor recursion
-      const refreshResponse = await axios.post(
-        `${BASE_URL}/auth/refresh`,
+      // Execute refresh endpoint using the api instance to maintain identical config/headers
+      const refreshResponse = await api.post(
+        "/auth/refresh",
         {
           refreshToken,
         }
@@ -115,9 +125,17 @@ api.interceptors.response.use(
       // Re-run original request with new token
       originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
       return api(originalRequest);
-    } catch (refreshError) {
+    } catch (refreshError: any) {
       processQueue(refreshError, null);
-      useAuthStore.getState().logout();
+
+      // Only log out if it is an authentication failure (401/403) or if there was no token stored.
+      // Do NOT log out on network errors or temporary server errors (5xx).
+      const isAuthError = refreshError.response &&
+        (refreshError.response.status === 401 || refreshError.response.status === 403);
+
+      if (isAuthError || refreshError.message === "No refresh token stored") {
+        useAuthStore.getState().logout();
+      }
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;
