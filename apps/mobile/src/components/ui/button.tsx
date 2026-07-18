@@ -87,6 +87,9 @@ export function Button({
 
   const [pressed, setPressed] = React.useState(false);
 
+  const isIconButton = !(label || children) && !!(leftIcon || rightIcon);
+  const buttonHeight = size === "sm" ? 38 : size === "md" ? 48 : 56;
+
   const handlePress = () => {
     if (!disabled && !loading && onPress) {
       onPress();
@@ -110,6 +113,7 @@ export function Button({
           opacity: disabled ? 0.5 : pressed ? 0.9 : 1.0,
           transform: [{ scale: pressed && !disabled && !loading ? 0.98 : 1 }],
         },
+        isIconButton ? { width: buttonHeight, paddingHorizontal: 0 } : null,
         style,
       ]}
     >
@@ -117,7 +121,9 @@ export function Button({
         <ActivityIndicator size="small" color={textColor} />
       ) : (
         <View style={styles.contentContainer}>
-          {leftIcon && <View style={(children || label) ? styles.leftIconContainer : ""}>{leftIcon}</View>}
+          {leftIcon &&
+            <View style={!isIconButton ? styles.leftIconContainer : undefined}>{leftIcon}</View>
+          }
 
           {children || label ? (
             <Text
@@ -133,7 +139,7 @@ export function Button({
           ) : null}
 
           {rightIcon && (
-            <View style={styles.rightIconContainer}>{rightIcon}</View>
+            <View style={!isIconButton ? styles.rightIconContainer : undefined}>{rightIcon}</View>
           )}
         </View>
       )}

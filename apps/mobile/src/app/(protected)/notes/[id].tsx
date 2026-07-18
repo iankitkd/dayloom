@@ -27,6 +27,7 @@ import MaterialDesignIcons from "@react-native-vector-icons/material-design-icon
 import { KeyboardStickyView, useKeyboardHandler } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
+import { Button } from "@/components/ui/button";
 
 type ToolBarActionType = "add" | "up" | "down" | "delete";
 
@@ -332,20 +333,31 @@ export default function NoteDetailScreen() {
         titleAllign="center"
         titleType="smallBold"
         showBack={true}
+        showBorder={true}
         right={
           <View className="flex-row items-center">
             {!isNew && (
-              <Pressable onPress={handleDelete} className="mr-4 active:opacity-75">
-                <MaterialDesignIcons name="delete-outline" size={22} color="#EF4444" />
-              </Pressable>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mr-3"
+                leftIcon={<MaterialDesignIcons name="delete-outline" size={20} color="#EF4444" />}
+                onPress={handleDelete}
+              />
             )}
-            <Pressable onPress={handleSave} disabled={saving} className="active:opacity-75">
-              {saving ? (
-                <ActivityIndicator size="small" color={theme.primary} />
-              ) : (
-                <MaterialDesignIcons name="check" size={24} color={theme.primary} />
-              )}
-            </Pressable>
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={
+                saving ? (
+                  <ActivityIndicator size="small" color={theme.primary} />
+                ) : (
+                  <MaterialDesignIcons name="check" size={22} color={theme.primary} />
+                )
+              }
+              onPress={handleSave}
+              disabled={saving}
+            />
           </View>
         }
       />

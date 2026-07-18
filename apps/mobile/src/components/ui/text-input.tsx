@@ -78,6 +78,8 @@ export function TextInput({
           {
             backgroundColor: theme.backgroundElement,
             borderColor,
+            height: props.multiline ? undefined : 52,
+            minHeight: props.multiline ? 80 : undefined,
           },
         ]}
       >
@@ -87,6 +89,7 @@ export function TextInput({
           style={[
             styles.input,
             { color: theme.text },
+            props.multiline ? { height: undefined, paddingVertical: 8 } : null,
             inputStyle,
           ]}
           placeholderTextColor={theme.textSecondary}

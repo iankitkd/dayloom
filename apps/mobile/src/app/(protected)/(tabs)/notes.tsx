@@ -78,9 +78,12 @@ export default function NotesScreen() {
             returnKeyType="search"
           />
           {searchQuery.length > 0 && (
-            <Pressable onPress={clearSearch} className="p-1 mr-1">
-              <MaterialDesignIcons name="close" size={18} color={theme.textSecondary} />
-            </Pressable>
+            <Button
+              variant="ghost"
+              leftIcon={<MaterialDesignIcons name="close" size={20} color={theme.textSecondary} />}
+              style={{ width: 24, height: 24 }}
+              onPress={clearSearch}
+            />
           )}
           <Pressable
             onPress={toggleSearchMode}
@@ -132,10 +135,7 @@ export default function NotesScreen() {
       <ThemedView style={{ position: "absolute" }} className="bottom-6 right-6">
         <Button
           variant="primary"
-          size="md"
-          leftIcon={<MaterialDesignIcons name="plus" size={36} color={theme.background} />}
-          className="flex-1 shadow-md p-0"
-          style={{ paddingHorizontal: 8 }}
+          leftIcon={<MaterialDesignIcons name="plus" size={36} />}
           onPress={() => router.push("/notes/new" as any)}
         />
       </ThemedView>

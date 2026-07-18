@@ -5,6 +5,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { ThemedView } from "./themed-view";
 import { ProfileButton } from "./profile-button";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import { Button } from "./ui/button";
 
 interface AppHeaderProps {
   title: string;
@@ -41,12 +42,15 @@ export function AppHeader({
       }}
     >
       {showBack && (
-        <Pressable
+        <Button
+          variant="secondary"
+          size="sm"
+          className={`${showBack && titleAllign === "center" ? "absolute ml-3" : "mr-3"} z-10`}
+          leftIcon={
+            <MaterialDesignIcons name="chevron-left" size={24} color={theme.text} />
+          }
           onPress={() => navigation.goBack()}
-          className={`${showBack && titleAllign === "center" ? "absolute ml-3" : "mr-3"} z-10 px-1 py-1`}
-        >
-          <MaterialDesignIcons name="arrow-left" size={24} color={theme.text} />
-        </Pressable>
+        />
       )}
 
       <View style={{ flex: 1 }}>

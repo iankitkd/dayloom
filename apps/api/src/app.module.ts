@@ -8,6 +8,9 @@ import { AuthModule } from './auth/auth.module';
 import { AuthMiddleware } from './common/middleware/auth.middleware';
 import { AiModule } from './ai/ai.module';
 import { NotesModule } from './notes/notes.module';
+import { CategoriesModule } from './categories/categories.module';
+import { TagsModule } from './tags/tags.module';
+import { TasksModule } from './tasks/tasks.module';
 
 @Module({
   imports: [
@@ -17,6 +20,9 @@ import { NotesModule } from './notes/notes.module';
     AuthModule,
     AiModule,
     NotesModule,
+    CategoriesModule,
+    TagsModule,
+    TasksModule,
   ],
   controllers: [AppController],
   providers: [AppService],

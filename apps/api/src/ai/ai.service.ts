@@ -86,4 +86,65 @@ User Question: ${query}`;
       return 'Error answering with context.';
     }
   }
+
+  // Analyzes task details and active tasks to suggest a priority
+  async suggestTaskPriority(
+    task: any,
+    activeTasksContext: string,
+  ): Promise<{ priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'; reason: string }> {
+    const prompt = `You are a productivity AI assistant for the Dayloom app. Your goal is to analyze a task and recommend its priority level (LOW, MEDIUM, HIGH, or URGENT) and provide a concise, one-sentence reasoning.
+
+Here is the task to analyze:
+- Title: "${task.title}"
+- Description: "${task.description || 'No description provided'}"
+- Due Date: ${task.dueDate ? new Date(task.dueDate).toISOString() : 'No due date set'}
+- Category: ${task.category ? task.category.name : 'Uncategorized'}
+- Subtasks: ${
+      task.subtasks && task.subtasks.length > 0
+        ? task.subtasks.map((s: any) => `- ${s.title} (${s.isCompleted ? 'Done' : 'Pending'})`).join('\n')
+        : 'No subtasks'
+    }
+
+Here are the user's other active tasks for context to determine relative priority:
+${activeTasksContext || 'No other active tasks.'}
+
+Assign a priority based on urgency, importance, and relative workload. Return your suggestion in a structured JSON object with the keys "priority" and "reason". Use exactly one of the priority values: "LOW", "MEDIUM", "HIGH", "URGENT".`;
+
+    try {
+      const response = await this.ai.models.generateContent({
+        model: 'gemini-3.1-flash-lite',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              priority: {
+                type: 'STRING',
+                enum: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'],
+              },
+              reason: {
+                type: 'STRING',
+              },
+            },
+            required: ['priority', 'reason'],
+          },
+        },
+      });
+
+      const responseText = response.text ? response.text.trim() : '';
+      if (!responseText) {
+        throw new Error('Empty response from Gemini');
+      }
+
+      return JSON.parse(responseText);
+    } catch (error) {
+      this.logger.error('Failed to suggest task priority', error);
+      return {
+        priority: 'MEDIUM',
+        reason: 'Failed to query AI auto-prioritization, defaulting to MEDIUM.',
+      };
+    }
+  }
 }
+
