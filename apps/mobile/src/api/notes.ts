@@ -107,7 +107,10 @@ export function useCreateNote() {
   return useMutation({
     mutationFn: ({ title, content }: { title: string; content: any }) =>
       notesApi.createNote(title, content),
-    onSuccess: () => {
+    onSuccess: (newNote) => {
+      queryClient.setQueriesData<Note[]>({ queryKey: ["notes"] }, (old = []) => [newNote, ...old]);
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
     },
   });
@@ -118,9 +121,55 @@ export function useUpdateNote() {
   return useMutation({
     mutationFn: ({ id, title, content }: { id: string; title?: string; content?: any }) =>
       notesApi.updateNote(id, title, content),
-    onSuccess: (data, variables) => {
+    onMutate: async ({ id, title, content }) => {
+      await queryClient.cancelQueries({ queryKey: ["notes"] });
+      await queryClient.cancelQueries({ queryKey: ["note", id] });
+
+      const previousNotes = queryClient.getQueriesData<Note[]>({ queryKey: ["notes"] });
+      const previousNote = queryClient.getQueryData<Note>(["note", id]);
+
+      if (previousNote) {
+        queryClient.setQueryData(["note", id], {
+          ...previousNote,
+          ...(title !== undefined ? { title } : {}),
+          ...(content !== undefined ? { content } : {}),
+        });
+      }
+
+      queryClient.setQueriesData<Note[]>({ queryKey: ["notes"] }, (old) => {
+        if (!old) return old;
+        return old.map((note) => {
+          if (note.id !== id) return note;
+          return {
+            ...note,
+            ...(title !== undefined ? { title } : {}),
+            ...(content !== undefined ? { content } : {}),
+          };
+        });
+      });
+
+      return { previousNotes, previousNote };
+    },
+    onError: (err, { id }, context) => {
+      if (context?.previousNote) {
+        queryClient.setQueryData(["note", id], context.previousNote);
+      }
+      if (context?.previousNotes) {
+        context.previousNotes.forEach(([queryKey, queryData]) => {
+          queryClient.setQueryData(queryKey, queryData);
+        });
+      }
+    },
+    onSuccess: (data, { id }) => {
+      queryClient.setQueryData(["note", id], data);
+      queryClient.setQueriesData<Note[]>({ queryKey: ["notes"] }, (old) => {
+        if (!old) return old;
+        return old.map((note) => (note.id === id ? data : note));
+      });
+    },
+    onSettled: (data, err, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
-      queryClient.invalidateQueries({ queryKey: ["note", variables.id] });
+      queryClient.invalidateQueries({ queryKey: ["note", id] });
     },
   });
 }
@@ -129,7 +178,25 @@ export function useDeleteNote() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => notesApi.deleteNote(id),
-    onSuccess: () => {
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["notes"] });
+      const previousNotes = queryClient.getQueriesData<Note[]>({ queryKey: ["notes"] });
+
+      queryClient.setQueriesData<Note[]>({ queryKey: ["notes"] }, (old) => {
+        if (!old) return old;
+        return old.filter((n) => n.id !== id);
+      });
+
+      return { previousNotes };
+    },
+    onError: (err, id, context) => {
+      if (context?.previousNotes) {
+        context.previousNotes.forEach(([queryKey, queryData]) => {
+          queryClient.setQueryData(queryKey, queryData);
+        });
+      }
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
     },
   });

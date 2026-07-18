@@ -1,11 +1,11 @@
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import {
   FlatList,
   Pressable,
   ActivityIndicator,
   TextInput,
 } from "react-native";
-import { useRouter, useFocusEffect } from "expo-router";
+import { useRouter } from "expo-router";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/button";
@@ -21,14 +21,7 @@ export default function NotesScreen() {
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [isSemantic, setIsSemantic] = useState(false);
 
-  const { data: notes = [], isLoading, refetch } = useNotes(submittedQuery, isSemantic);
-
-  // Fetch when screen focuses or search toggles change
-  useFocusEffect(
-    useCallback(() => {
-      refetch();
-    }, [refetch])
-  );
+  const { data: notes = [], isLoading } = useNotes(submittedQuery, isSemantic);
 
   const handleSearchSubmit = () => {
     setSubmittedQuery(searchQuery);
