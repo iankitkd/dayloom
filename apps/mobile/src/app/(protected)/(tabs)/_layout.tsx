@@ -56,6 +56,23 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="calendar"
+        options={{
+          title: "Calendar",
+          header: () => (
+            <AppHeader title="Calendar" showProfile={true} />
+          ),
+          tabBarLabel: "Calendar",
+          tabBarIcon: ({ color, focused }) => (
+            <MaterialDesignIcons
+              name={focused ? "calendar" : "calendar-blank-outline"}
+              size={24}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="notes"
         options={{
           title: "Notes",

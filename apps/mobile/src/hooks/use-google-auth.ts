@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { GoogleSignin, isErrorWithCode, statusCodes } from "@react-native-google-signin/google-signin";
 
 import { authApi } from '@/api/auth';
+import { calendarApi } from '@/api/calendar';
 import { useAuthStore } from '@/store/auth.store';
 import { useRouter } from 'expo-router';
 
@@ -9,6 +10,8 @@ import { useRouter } from 'expo-router';
 GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
   iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+  offlineAccess: true,
+  scopes: ['https://www.googleapis.com/auth/calendar.readonly'],
 });
 
 export function useGoogleAuth() {
@@ -29,6 +32,7 @@ export function useGoogleAuth() {
 
       const userInfo = await GoogleSignin.signIn();
       const idToken = userInfo.data?.idToken;
+      const serverAuthCode = userInfo.data?.serverAuthCode;
 
       if (!idToken) {
         if (userInfo.type === "cancelled") {
@@ -40,6 +44,18 @@ export function useGoogleAuth() {
       const data = await authApi.googleLogin(idToken);
       const { user, accessToken, refreshToken } = data;
       setAuth(user, accessToken, refreshToken);
+
+      // Silently sync calendar tokens on login using the authorization code
+      if (serverAuthCode) {
+        try {
+          await calendarApi.connectGoogle({
+            serverAuthCode: serverAuthCode,
+          });
+        } catch (syncErr) {
+          console.warn("Failed to sync Google Calendar tokens during login:", syncErr);
+        }
+      }
+
       router.replace("/(protected)/(tabs)");
       return { type: 'success' };
     } catch (error: any) {

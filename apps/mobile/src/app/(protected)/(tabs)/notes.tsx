@@ -128,7 +128,7 @@ export default function NotesScreen() {
       <ThemedView style={{ position: "absolute" }} className="bottom-6 right-6">
         <Button
           variant="primary"
-          leftIcon={<MaterialDesignIcons name="plus" size={36} />}
+          leftIcon={<MaterialDesignIcons name="plus" size={36} color={theme.background} />}
           onPress={() => router.push("/notes/new" as any)}
         />
       </ThemedView>

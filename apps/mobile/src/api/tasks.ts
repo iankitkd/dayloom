@@ -239,6 +239,7 @@ export function useCreateTask() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["calendar"] });
     },
   });
 }
@@ -318,6 +319,7 @@ export function useUpdateTask() {
       // Background refetches to verify server side ordering and sync
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["task", id] });
+      queryClient.invalidateQueries({ queryKey: ["calendar"] });
     },
   });
 }
@@ -347,6 +349,7 @@ export function useDeleteTask() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["calendar"] });
     },
   });
 }

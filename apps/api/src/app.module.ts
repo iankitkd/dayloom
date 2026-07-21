@@ -11,6 +11,7 @@ import { NotesModule } from './notes/notes.module';
 import { CategoriesModule } from './categories/categories.module';
 import { TagsModule } from './tags/tags.module';
 import { TasksModule } from './tasks/tasks.module';
+import { CalendarModule } from './calendar/calendar.module';
 
 @Module({
   imports: [
@@ -23,10 +24,12 @@ import { TasksModule } from './tasks/tasks.module';
     CategoriesModule,
     TagsModule,
     TasksModule,
+    CalendarModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
+
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(AuthMiddleware).forRoutes('*');

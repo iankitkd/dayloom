@@ -8,12 +8,14 @@ import { AiService } from '@/ai/ai.service';
 import { CreateTaskDto } from './dtos/create-task.dto';
 import { UpdateTaskDto } from './dtos/update-task.dto';
 import { RecurrencePattern, TaskStatus } from '@repo/db';
+// import { CalendarService } from '@/calendar/calendar.service';
 
 @Injectable()
 export class TasksService {
   constructor(
     private prisma: PrismaService,
     private aiService: AiService,
+    // private calendarService: CalendarService,
   ) { }
 
   async findAll(
@@ -117,6 +119,13 @@ export class TasksService {
       },
     });
 
+    // not writing events in google calender right now
+
+    // if (task.dueDate) {
+    //   this.calendarService.createGoogleEvent(userId, task.id)
+    //     .catch((err) => console.error('Error syncing task creation to Google Calendar:', err));
+    // }
+
     return task;
   }
 
@@ -193,6 +202,22 @@ export class TasksService {
       },
     });
 
+    // not writing events in google calender right now
+
+    // if (updatedTask.dueDate) {
+    //   this.calendarService.updateGoogleEvent(userId, updatedTask.id)
+    //     .catch((err) => console.error('Error syncing task update to Google Calendar:', err));
+    // } else if (existing.googleEventId) {
+    //   this.calendarService.deleteGoogleEvent(userId, existing.googleEventId)
+    //     .catch((err) => console.error('Error deleting Google Calendar event:', err));
+
+    //   // Clear reference locally since due date was removed
+    //   await this.prisma.task.update({
+    //     where: { id: updatedTask.id },
+    //     data: { googleEventId: null },
+    //   });
+    // }
+
     // Check if task was completed, and is a recurring task
     if (
       dto.isCompleted === true &&
@@ -219,6 +244,13 @@ export class TasksService {
         position: { decrement: 1 },
       },
     });
+
+    // not writing events in google calender right now
+
+    // if (task.googleEventId) {
+    //   this.calendarService.deleteGoogleEvent(userId, task.googleEventId)
+    //     .catch((err) => console.error('Error deleting Google Calendar event:', err));
+    // }
 
     return this.prisma.task.delete({
       where: { id },

@@ -13,21 +13,24 @@ enum Role {
 }
 
 model User {
-  id           String     @id @default(uuid())
-  email        String     @unique
-  password     String? // Nullable for Google OAuth users
-  firstName    String?
-  lastName     String?
-  avatarUrl    String?
-  googleId     String?    @unique
-  role         Role       @default(USER)
-  refreshToken String? // Stored as a hashed value for security
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  notes        Note[]
-  tasks        Task[]
-  categories   Category[]
-  tags         Tag[]
+  id                  String     @id @default(uuid())
+  email               String     @unique
+  password            String? // Nullable for Google OAuth users
+  firstName           String?
+  lastName            String?
+  avatarUrl           String?
+  googleId            String?    @unique
+  googleAccessToken   String?
+  googleRefreshToken  String?
+  googleTokenExpires  DateTime?
+  role                Role       @default(USER)
+  refreshToken        String? // Stored as a hashed value for security
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  notes               Note[]
+  tasks               Task[]
+  categories          Category[]
+  tags                Tag[]
 
   @@map("users")
 }
@@ -113,6 +116,7 @@ model Task {
   recurrencePattern      RecurrencePattern @default(NONE)
   recurrenceEnd          DateTime?
   aiPrioritizationReason String?           @db.Text
+  googleEventId          String?
   createdAt              DateTime          @default(now())
   updatedAt              DateTime          @updatedAt
 

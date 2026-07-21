@@ -6,7 +6,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
 import { ReactNode } from "react";
 import { useColorScheme } from "react-native";
 
-const queryClient = new QueryClient({
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
