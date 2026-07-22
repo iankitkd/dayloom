@@ -1,8 +1,13 @@
 import { Module, Global } from '@nestjs/common';
 import { AiService } from './ai.service';
+import { AiController } from './ai.controller';
+import { PrismaModule } from '@/prisma/prisma.module';
+import { CalendarModule } from '@/calendar/calendar.module';
 
 @Global()
 @Module({
+  imports: [PrismaModule, CalendarModule],
+  controllers: [AiController],
   providers: [AiService],
   exports: [AiService],
 })

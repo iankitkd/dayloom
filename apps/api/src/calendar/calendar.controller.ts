@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Query, UseGuards } from '@nestjs/common';
 import { CalendarService } from './calendar.service';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
-import { ConnectGoogleDto } from './dtos/connect-google-dto';
+import { ConnectGoogleDto } from './dtos/connect-google.dto';
 
 @Controller('calendar')
 @UseGuards(JwtAuthGuard)

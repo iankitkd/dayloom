@@ -55,6 +55,42 @@ export default function TabsLayout() {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="tasks"
+        options={{
+          title: "Tasks",
+          header: () => (
+            <AppHeader title="Tasks" showProfile={true} />
+          ),
+          tabBarLabel: "Tasks",
+          tabBarIcon: ({ color, focused }) => (
+            <MaterialDesignIcons
+              name={focused ? "checkbox-marked" : "checkbox-marked-outline"}
+              size={24}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="copilot"
+        options={{
+          title: "Copilot",
+          header: () => (
+            <AppHeader title="Copilot" showProfile={true} showBorder={true} />
+          ),
+          tabBarIcon: ({ color, focused }) => (
+            <MaterialDesignIcons
+              name={focused ? "star-four-points" : "star-four-points-outline"}
+              size={24}
+              color={color}
+            />
+          ),
+        }}
+      />
+
       <Tabs.Screen
         name="calendar"
         options={{
@@ -79,40 +115,23 @@ export default function TabsLayout() {
           header: () => (
             <AppHeader
               title="Notes"
-              right={
-                <View>
-                  <Pressable
-                    onPress={() => router.push("/notes/ask" as any)}
-                    className="mr-3 active:opacity-70"
-                  >
-                    <MaterialDesignIcons name="shimmer" size={22} color={theme.primary} />
-                  </Pressable>
-                </View>
-              }
               showProfile={true}
+            // right={
+            //   <View>
+            //     <Pressable
+            //       onPress={() => router.push("/copilot")}
+            //       className="mr-3 active:opacity-70"
+            //     >
+            //       <MaterialDesignIcons name="shimmer" size={22} color={theme.primary} />
+            //     </Pressable>
+            //   </View>
+            // }
             />
           ),
           tabBarLabel: "Notes",
           tabBarIcon: ({ color, focused }) => (
             <MaterialDesignIcons
               name={focused ? "note" : "note-outline"}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="tasks"
-        options={{
-          title: "Tasks",
-          header: () => (
-            <AppHeader title="Tasks" showProfile={true} />
-          ),
-          tabBarLabel: "Tasks",
-          tabBarIcon: ({ color, focused }) => (
-            <MaterialDesignIcons
-              name={focused ? "checkbox-marked" : "checkbox-marked-outline"}
               size={24}
               color={color}
             />

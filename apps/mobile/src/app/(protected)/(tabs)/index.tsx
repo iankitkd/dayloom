@@ -5,6 +5,7 @@ import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTheme } from "@/hooks/use-theme";
+import { DailyBriefingCard } from "@/components/daily-briefing-card";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 
 export default function DashboardScreen() {
@@ -14,16 +15,19 @@ export default function DashboardScreen() {
 
   return (
     <ThemedView className="flex-1 py-2 px-4">
-      <ScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header section */}
-        <ThemedView className="mb-5">
+        <ThemedView className="mb-3">
           <ThemedText type="sectionTitle" themeColor="text" className="">
             Welcome back, {user?.firstName || user?.email?.split("@")[0] || "User"}
           </ThemedText>
         </ThemedView>
 
+        {/* Daily AI Briefing Card */}
+        <DailyBriefingCard />
+
         {/* AI Second Brain Quick Action Card */}
-        <Pressable onPress={() => router.push("/notes/ask")}>
+        <Pressable onPress={() => router.push("/copilot" as any)}>
           <Card variant="elevated" className="rounded-2xl mb-6" style={{ backgroundColor: theme.backgroundElement }}>
             <CardContent className="flex-row items-center p-4">
               <ThemedView className="w-11 h-11 rounded-full items-center justify-center mr-3" background="backgroundElement">
@@ -31,10 +35,10 @@ export default function DashboardScreen() {
               </ThemedView>
               <ThemedView className="flex-1 mr-2" background="backgroundElement">
                 <ThemedText type="sectionTitle" themeColor="text">
-                  Ask Second Brain
+                  Dayloom AI Copilot
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary" style={{ marginTop: 4 }}>
-                  Query notes, synthesize insights, and generate plans with Gemini.
+                  Query notes, synthesize agenda insights, and manage tasks with AI.
                 </ThemedText>
               </ThemedView>
               <MaterialDesignIcons name="chevron-right" size={20} color={theme.textSecondary} />

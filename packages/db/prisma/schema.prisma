@@ -32,6 +32,8 @@ model User {
   categories          Category[]
   tags                Tag[]
 
+  productivitySummaries ProductivitySummary[]
+
   @@map("users")
 }
 
@@ -133,6 +135,19 @@ model Subtask {
   updatedAt   DateTime @updatedAt
 
   @@map("subtasks")
+}
+
+model ProductivitySummary {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  summary   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@map("productivity_summaries")
 }
 
 

@@ -2,7 +2,7 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { OAuth2Client } from 'google-auth-library';
-import { ConnectGoogleDto } from './dtos/connect-google-dto';
+import { ConnectGoogleDto } from './dtos/connect-google.dto';
 
 @Injectable()
 export class CalendarService {

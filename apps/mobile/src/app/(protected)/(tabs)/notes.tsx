@@ -57,7 +57,7 @@ export default function NotesScreen() {
         >
           <MaterialDesignIcons name="magnify" size={20} color={theme.textSecondary} className="mr-1" />
           <TextInput
-            style={{ color: theme.text, height: "100%", flex: 1, fontSize: 16 }}
+            style={{ color: theme.text, height: "100%", flex: 1, fontSize: 15 }}
             placeholder={isSemantic ? "AI Search (e.g., books about coding)" : "Search by keyword..."}
             placeholderTextColor={theme.textSecondary}
             value={searchQuery}
