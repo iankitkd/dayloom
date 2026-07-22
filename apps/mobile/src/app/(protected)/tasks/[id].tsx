@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ScrollView, ActivityIndicator, Alert, View, KeyboardAvoidingView, Platform } from "react-native";
 import { useLocalSearchParams, useRouter, useNavigation } from "expo-router";
 import { ThemedView } from "@/components/themed-view";
@@ -13,12 +13,13 @@ import {
   useCreateCategory,
   useTags,
   useCreateTag,
-  useAiPrioritizeTask,
   TaskPriority,
   RecurrencePattern,
   TaskStatus,
   DueDateShortcut,
 } from "@/api/tasks";
+
+import { useAiPrioritizeTask } from "@/api/ai";
 
 import { useTheme } from "@/hooks/use-theme";
 import { AppHeader } from "@/components/app-header";
@@ -26,8 +27,7 @@ import { Button } from "@/components/ui/button";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 
 // Sub-components
-import { SubtasksList } from "@/components/tasks/subtasks-list";
-import { TaskAiPrioritizeCard } from "@/components/tasks/task-ai-prioritize-card";
+import { SubtasksList, DraftSubtask } from "@/components/tasks/subtasks-list";
 import { TaskCoreDetails } from "@/components/tasks/task-core-details";
 import { TaskStatusPrioritySelector } from "@/components/tasks/task-status-priority-selector";
 import { TaskScheduleSelector } from "@/components/tasks/task-schedule-selector";
@@ -58,6 +58,9 @@ export default function TaskDetailScreen() {
   const createTagMutation = useCreateTag();
   const aiPrioritizeMutation = useAiPrioritizeTask();
 
+  // Ref tracker for single-time form state initialization per taskId
+  const initializedTaskIdRef = useRef<string | null>(null);
+
   // Local Form States
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -68,6 +71,8 @@ export default function TaskDetailScreen() {
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [recurrencePattern, setRecurrencePattern] = useState<RecurrencePattern>("NONE");
   const [recurrenceEnd, setRecurrenceEnd] = useState(""); // YYYY-MM-DD
+  const [draftSubtasks, setDraftSubtasks] = useState<DraftSubtask[]>([]);
+  const [aiReason, setAiReason] = useState("");
 
   // Modal open states
   const [showCreateCategoryModal, setShowCreateCategoryModal] = useState(false);
@@ -76,9 +81,9 @@ export default function TaskDetailScreen() {
   const loading = taskLoading || deleteTaskMutation.isPending;
   const saving = createTaskMutation.isPending || updateTaskMutation.isPending;
 
-  // Load task details into state
+  // Load task details ONCE per task ID, preventing background refetches from wiping local draft edits
   useEffect(() => {
-    if (task && !isNew) {
+    if (task && !isNew && initializedTaskIdRef.current !== task.id) {
       setTitle(task.title);
       setDescription(task.description || "");
       setStatus(task.status);
@@ -88,6 +93,9 @@ export default function TaskDetailScreen() {
       setSelectedTagIds(task.tags.map((t) => t.id));
       setRecurrencePattern(task.recurrencePattern);
       setRecurrenceEnd(task.recurrenceEnd ? task.recurrenceEnd.split("T")[0] : "");
+      setAiReason(task.aiPrioritizationReason || "");
+
+      initializedTaskIdRef.current = task.id;
     }
   }, [task, isNew]);
 
@@ -127,6 +135,10 @@ export default function TaskDetailScreen() {
         tagIds: selectedTagIds,
         recurrencePattern,
         recurrenceEnd: recurrenceEnd ? new Date(recurrenceEnd).toISOString() : undefined,
+        aiPrioritizationReason: aiReason || undefined,
+        ...(isNew && draftSubtasks.length > 0
+          ? { subtasks: draftSubtasks.map((s) => ({ title: s.title })) }
+          : {}),
       };
 
       if (isNew) {
@@ -139,6 +151,7 @@ export default function TaskDetailScreen() {
             dueDate: dueDate ? new Date(dueDate).toISOString() : null,
             categoryId: categoryId || null,
             recurrenceEnd: recurrenceEnd ? new Date(recurrenceEnd).toISOString() : null,
+            aiPrioritizationReason: aiReason || null,
           },
         });
       }
@@ -225,35 +238,20 @@ export default function TaskDetailScreen() {
     if (!title.trim() && !description.trim()) {
       Alert.alert(
         "AI Prioritization",
-        "A task Title or Description are required to run AI Auto-Prioritization."
+        "A task Title or Description is required to run AI Auto-Prioritization."
       );
       return;
     }
 
     try {
-      let activeId = id;
-      if (isNew) {
-        // Create the task first to generate an ID
-        const payload: any = {
-          title: title.trim(),
-          description: description.trim() || undefined,
-          status,
-          priority,
-          dueDate: dueDate ? new Date(dueDate).toISOString() : undefined,
-          categoryId: categoryId || undefined,
-          tagIds: selectedTagIds,
-          recurrencePattern,
-          recurrenceEnd: recurrenceEnd ? new Date(recurrenceEnd).toISOString() : undefined,
-        };
-        const newTask = await createTaskMutation.mutateAsync(payload);
-        activeId = newTask.id;
-        // Update URL to match editing the newly created task
-        router.replace(`/tasks/${activeId}` as any);
-      }
+      const result = await aiPrioritizeMutation.mutateAsync({
+        title: title.trim(),
+        description: description.trim() || undefined,
+      });
 
-      const updatedTask = await aiPrioritizeMutation.mutateAsync(activeId);
-      setPriority(updatedTask.priority);
-      Alert.alert("AI Prioritized", `AI suggested priority: ${updatedTask.priority}`);
+      setPriority(result.priority);
+      setAiReason(result.reason);
+      Alert.alert("AI Prioritized", `AI suggested priority: ${result.priority}`);
     } catch (err) {
       console.error("AI Prioritize error:", err);
       Alert.alert("Error", "Failed to get AI recommendation.");
@@ -314,13 +312,6 @@ export default function TaskDetailScreen() {
           contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
           keyboardShouldPersistTaps="handled"
         >
-          {/* AI Auto-prioritize recommendation card */}
-          <TaskAiPrioritizeCard
-            aiPrioritizationReason={task?.aiPrioritizationReason}
-            onAiPrioritize={handleAiPrioritize}
-            isPending={aiPrioritizeMutation.isPending}
-            hasTitleOrContent={title.trim().length > 0 || description.trim().length > 0}
-          />
 
           {/* Task Core Title and Description */}
           <TaskCoreDetails
@@ -330,13 +321,17 @@ export default function TaskDetailScreen() {
             setDescription={setDescription}
           />
 
-          {/* Status and Priority selectors */}
+          {/* Status and Priority selectors with AI Prioritize button */}
           <TaskStatusPrioritySelector
             isNew={isNew}
             status={status}
             setStatus={setStatus}
             priority={priority}
             setPriority={setPriority}
+            onAiPrioritize={handleAiPrioritize}
+            isAiPending={aiPrioritizeMutation.isPending}
+            aiReason={aiReason}
+            hasTitleOrContent={title.trim().length > 0 || description.trim().length > 0}
           />
 
           {/* Due Date & Shortcuts & Recurrence */}
@@ -350,6 +345,16 @@ export default function TaskDetailScreen() {
             setRecurrenceEnd={setRecurrenceEnd}
           />
 
+          {/* Subtask checklist with AI Breakdown */}
+          <SubtasksList
+            isNew={isNew}
+            taskId={id}
+            taskTitle={title}
+            taskDescription={description}
+            subtasks={isNew ? draftSubtasks : (task?.subtasks || [])}
+            onDraftSubtasksChange={setDraftSubtasks}
+          />
+
           {/* Categories & Tags Selector */}
           <TaskCategorizationSelector
             categoryId={categoryId}
@@ -361,9 +366,6 @@ export default function TaskDetailScreen() {
             toggleTag={toggleTag}
             onOpenAddTag={() => setShowCreateTagModal(true)}
           />
-
-          {/* Subtask checklist (Visible only on existing tasks) */}
-          {!isNew && <SubtasksList taskId={id} subtasks={task?.subtasks || []} />}
         </ScrollView>
       </KeyboardAvoidingView>
 

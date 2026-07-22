@@ -62,6 +62,7 @@ export interface CreateTaskPayload {
   recurrencePattern?: RecurrencePattern;
   recurrenceEnd?: string;
   subtasks?: Array<{ title: string }>;
+  aiPrioritizationReason?: string;
 }
 
 export interface UpdateTaskPayload {
@@ -76,6 +77,7 @@ export interface UpdateTaskPayload {
   tagIds?: string[];
   recurrencePattern?: RecurrencePattern;
   recurrenceEnd?: string | null;
+  aiPrioritizationReason?: string | null;
 }
 
 export const tasksApi = {
@@ -137,10 +139,6 @@ export const tasksApi = {
   },
   deleteTask: async (id: string): Promise<void> => {
     await api.delete(`/tasks/${id}`);
-  },
-  aiPrioritizeTask: async (id: string): Promise<Task> => {
-    const response = await api.post<Task>(`/tasks/${id}/ai-prioritize`);
-    return response.data;
   },
 
   // Subtasks
@@ -350,27 +348,6 @@ export function useDeleteTask() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["calendar"] });
-    },
-  });
-}
-
-export function useAiPrioritizeTask() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => tasksApi.aiPrioritizeTask(id),
-    onSuccess: (data: Task) => {
-      // Direct cache update with AI response
-      queryClient.setQueryData(["task", data.id], data);
-      queryClient.setQueriesData<Task[]>({ queryKey: ["tasks"] }, (old) => {
-        if (!old) return old;
-        return old.map((t: Task) => (t.id === data.id ? data : t));
-      });
-    },
-    onSettled: (data) => {
-      if (data) {
-        queryClient.invalidateQueries({ queryKey: ["tasks"] });
-        queryClient.invalidateQueries({ queryKey: ["task", data.id] });
-      }
     },
   });
 }

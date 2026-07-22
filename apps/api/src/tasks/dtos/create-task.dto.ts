@@ -59,4 +59,8 @@ export class CreateTaskDto {
   @Type(() => NestedSubtaskDto)
   @IsOptional()
   subtasks?: NestedSubtaskDto[];
+
+  @IsString()
+  @IsOptional()
+  aiPrioritizationReason?: string;
 }

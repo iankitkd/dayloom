@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsOptional, IsString } from "class-validator";
 
-export class DecomposeTaskDto {
+export class TaskAnalysisDto {
   @IsString()
   @IsNotEmpty()
   title: string;

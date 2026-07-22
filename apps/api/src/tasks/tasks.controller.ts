@@ -61,11 +61,6 @@ export class TasksController {
     return this.tasksService.remove(id, userId);
   }
 
-  @Post(':id/ai-prioritize')
-  async aiPrioritize(@GetUser('id') userId: string, @Param('id') id: string) {
-    return this.tasksService.aiPrioritize(id, userId);
-  }
-
 
   // Quick subtask operations
   @Post(':id/subtasks')

@@ -1,9 +1,10 @@
 import React from "react";
-import { View, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, ActivityIndicator } from "react-native";
 import { Card, CardContent } from "../ui/card";
 import { ThemedText } from "../themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { TaskStatus, TaskPriority } from "@/api/tasks";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 
 import { TASK_STATUS_OPTIONS, TASK_PRIORITY_OPTIONS } from "@/constants/tasks";
 
@@ -13,6 +14,10 @@ interface TaskStatusPrioritySelectorProps {
   setStatus: (status: TaskStatus) => void;
   priority: TaskPriority;
   setPriority: (priority: TaskPriority) => void;
+  onAiPrioritize?: () => void;
+  isAiPending?: boolean;
+  aiReason?: string;
+  hasTitleOrContent?: boolean;
 }
 
 export function TaskStatusPrioritySelector({
@@ -21,6 +26,10 @@ export function TaskStatusPrioritySelector({
   setStatus,
   priority,
   setPriority,
+  onAiPrioritize,
+  isAiPending = false,
+  aiReason,
+  hasTitleOrContent = true,
 }: TaskStatusPrioritySelectorProps) {
   const theme = useTheme();
   const isDark = theme.text === "#F3F4F6";
@@ -123,13 +132,37 @@ export function TaskStatusPrioritySelector({
 
         {/* Priority Section */}
         <View>
-          <ThemedText
-            type="label"
-            themeColor="textSecondary"
-            className="mb-2.5 text-xs tracking-wider"
-          >
-            Priority
-          </ThemedText>
+          <View className="flex-row items-center justify-between mb-2.5">
+            <ThemedText
+              type="label"
+              themeColor="textSecondary"
+              className="text-xs tracking-wider"
+            >
+              Priority
+            </ThemedText>
+            {onAiPrioritize && (
+              <Pressable
+                onPress={onAiPrioritize}
+                disabled={isAiPending || !hasTitleOrContent}
+                className="flex-row items-center px-2.5 py-1 rounded-xl border active:opacity-70"
+                style={{
+                  borderColor: theme.primary,
+                  backgroundColor: theme.primarySoft,
+                  opacity: hasTitleOrContent ? 1 : 0.5,
+                }}
+              >
+                {isAiPending ? (
+                  <ActivityIndicator size="small" color={theme.primary} style={{ marginRight: 4 }} />
+                ) : (
+                  <MaterialDesignIcons name="star-four-points" size={14} color={theme.primary} style={{ marginRight: 4 }} />
+                )}
+                <ThemedText type="smallBold" themeColor="primary" className="text-xs">
+                  AI Prioritize
+                </ThemedText>
+              </Pressable>
+            )}
+          </View>
+
           <View className="flex-row gap-2">
             {TASK_PRIORITY_OPTIONS.map((pr) => {
               const active = priority === pr.value;
@@ -158,6 +191,22 @@ export function TaskStatusPrioritySelector({
               );
             })}
           </View>
+
+          {/* AI Prioritization Reasoning Hint */}
+          {aiReason ? (
+            <View
+              className="mt-3 p-3 rounded-xl border flex-row items-start"
+              style={{
+                backgroundColor: theme.primarySoft,
+                // borderColor: theme.primary,
+              }}
+            >
+              <MaterialDesignIcons name="lightbulb-on-outline" size={16} color={theme.primary} style={{ marginRight: 6, marginTop: 2 }} />
+              <ThemedText type="small" themeColor="text" className="flex-1 text-xs leading-4">
+                {aiReason}
+              </ThemedText>
+            </View>
+          ) : null}
         </View>
       </CardContent>
     </Card>

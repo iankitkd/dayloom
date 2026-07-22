@@ -37,6 +37,11 @@ export type SubtaskDecomposition = Array<{
   title: string;
 }>;
 
+export type PrioritizeTaskResponse = {
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+  reason: string;
+};
+
 export const aiApi = {
   /**
    * Send multi-turn conversation messages to Dayloom Copilot.
@@ -69,6 +74,14 @@ export const aiApi = {
     const response = await api.post<SubtaskDecomposition>("/ai/tasks/decompose", { title, description });
     return response.data;
   },
+
+  /**
+   * AI Task Prioritization recommendation.
+   */
+  prioritizeTask: async (title: string, description?: string): Promise<PrioritizeTaskResponse> => {
+    const response = await api.post<PrioritizeTaskResponse>("/ai/tasks/prioritize", { title, description });
+    return response.data;
+  },
 };
 
 // TanStack Query Hooks
@@ -96,5 +109,12 @@ export function useDecomposeTask() {
   return useMutation({
     mutationFn: ({ title, description }: { title: string; description?: string }) =>
       aiApi.decomposeTask(title, description),
+  });
+}
+
+export function useAiPrioritizeTask() {
+  return useMutation({
+    mutationFn: ({ title, description }: { title: string; description?: string }) =>
+      aiApi.prioritizeTask(title, description),
   });
 }

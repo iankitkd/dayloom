@@ -95,20 +95,31 @@ User Question: ${query}`;
 
   // Analyzes task details and active tasks to suggest a priority
   async suggestTaskPriority(
-    task: any,
-    activeTasksContext: string,
+    userId: string,
+    title: string,
+    description?: string,
   ): Promise<{ priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'; reason: string }> {
+    const activeTasks = await this.prisma.task.findMany({
+      where: {
+        userId,
+        isCompleted: false,
+      },
+      select: {
+        title: true,
+        priority: true,
+      },
+      take: 10,
+    });
+
+    const activeTasksContext = activeTasks
+      .map((t) => `- ${t.title} [${t.priority}]`)
+      .join('\n');
+
     const prompt = `You are a productivity AI assistant for the Dayloom app. Your goal is to analyze a task and recommend its priority level (LOW, MEDIUM, HIGH, or URGENT) and provide a concise, one-sentence reasoning.
 
 Here is the task to analyze:
-- Title: "${task.title}"
-- Description: "${task.description || 'No description provided'}"
-- Due Date: ${task.dueDate ? new Date(task.dueDate).toISOString() : 'No due date set'}
-- Category: ${task.category ? task.category.name : 'Uncategorized'}
-- Subtasks: ${task.subtasks && task.subtasks.length > 0
-        ? task.subtasks.map((s: any) => `- ${s.title} (${s.isCompleted ? 'Done' : 'Pending'})`).join('\n')
-        : 'No subtasks'
-      }
+- Title: "${title}"
+- Description: "${description || 'No description provided'}"
 
 Here are the user's other active tasks for context to determine relative priority:
 ${activeTasksContext || 'No other active tasks.'}
@@ -149,6 +160,36 @@ Assign a priority based on urgency, importance, and relative workload. Return yo
         priority: 'MEDIUM',
         reason: 'Failed to query AI auto-prioritization, defaulting to MEDIUM.',
       };
+    }
+  }
+
+  // Decomposes a task title into structured subtasks
+  async decomposeTask(title: string, description?: string) {
+    const prompt = `Decompose the following high-level task into 3-5 concise, actionable subtasks:
+Task Title: "${title}"
+Task Description: "${description || 'None'}"
+
+Return ONLY a JSON array of objects with a "title" property for each subtask.
+Example: [{"title": "Subtask 1"}, {"title": "Subtask 2"}]`;
+
+    try {
+      const response = await this.ai.models.generateContent({
+        model: 'gemini-3.1-flash-lite',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+        },
+      });
+      const text = response.text ? response.text.trim() : '[]';
+      const parsed = JSON.parse(text);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      this.logger.error('Failed to decompose task:', error);
+      return [
+        { title: 'Research requirement' },
+        { title: 'Draft initial execution plan' },
+        { title: 'Review and finalize' },
+      ];
     }
   }
 
@@ -325,35 +366,6 @@ Format your response as a short Markdown summary (2-3 bullet points max, plus 1 
     }));
   }
 
-  // Decomposes a task title into structured subtasks
-  async decomposeTask(title: string, description?: string) {
-    const prompt = `Decompose the following high-level task into 3-5 concise, actionable subtasks:
-Task Title: "${title}"
-Task Description: "${description || 'None'}"
-
-Return ONLY a JSON array of objects with a "title" property for each subtask.
-Example: [{"title": "Subtask 1"}, {"title": "Subtask 2"}]`;
-
-    try {
-      const response = await this.ai.models.generateContent({
-        model: 'gemini-3.1-flash-lite',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-        },
-      });
-      const text = response.text ? response.text.trim() : '[]';
-      const parsed = JSON.parse(text);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      this.logger.error('Failed to decompose task:', error);
-      return [
-        { title: 'Research requirement' },
-        { title: 'Draft initial execution plan' },
-        { title: 'Review and finalize' },
-      ];
-    }
-  }
 }
 
 

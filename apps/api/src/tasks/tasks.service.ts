@@ -93,6 +93,7 @@ export class TasksService {
         dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
         recurrencePattern: dto.recurrencePattern,
         recurrenceEnd: dto.recurrenceEnd ? new Date(dto.recurrenceEnd) : null,
+        aiPrioritizationReason: dto.aiPrioritizationReason || null,
         position: taskCount,
         ...(dto.categoryId ? { categoryId: dto.categoryId } : {}),
         ...(dto.tagIds && dto.tagIds.length > 0
@@ -142,6 +143,7 @@ export class TasksService {
     // if (dto.position !== undefined) updateData.position = dto.position;
     if (dto.recurrencePattern !== undefined) updateData.recurrencePattern = dto.recurrencePattern;
     if (dto.recurrenceEnd !== undefined) updateData.recurrenceEnd = dto.recurrenceEnd ? new Date(dto.recurrenceEnd) : null;
+    if (dto.aiPrioritizationReason !== undefined) updateData.aiPrioritizationReason = dto.aiPrioritizationReason;
 
     // Synchronize status and isCompleted:
     if (dto.status === TaskStatus.DONE) {
@@ -360,49 +362,5 @@ export class TasksService {
     return this.prisma.subtask.delete({
       where: { id: subtaskId },
     });
-  }
-
-  // AI Auto-Prioritization using Gemini
-  async aiPrioritize(taskId: string, userId: string) {
-    const task = await this.findOne(taskId, userId);
-
-    // Fetch other active tasks of the user for relative priority context
-    const activeTasks = await this.prisma.task.findMany({
-      where: {
-        userId,
-        isCompleted: false,
-        id: { not: taskId },
-      },
-      select: {
-        title: true,
-        priority: true,
-      },
-      take: 10,
-    });
-
-    const activeTasksContext = activeTasks
-      .map((t) => `- "${t.title}" (Priority: ${t.priority})`)
-      .join('\n');
-
-    // Query AI service to prioritize task
-    const aiResult = await this.aiService.suggestTaskPriority(task, activeTasksContext);
-
-    // Update task with recommendation
-    const updated = await this.prisma.task.update({
-      where: { id: taskId },
-      data: {
-        priority: aiResult.priority,
-        aiPrioritizationReason: aiResult.reason,
-      },
-      include: {
-        category: true,
-        tags: true,
-        subtasks: {
-          orderBy: { createdAt: 'asc' },
-        },
-      },
-    });
-
-    return updated;
   }
 }

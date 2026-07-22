@@ -56,4 +56,8 @@ export class UpdateTaskDto {
   @IsDateString()
   @IsOptional()
   recurrenceEnd?: string;
+
+  @IsString()
+  @IsOptional()
+  aiPrioritizationReason?: string;
 }
