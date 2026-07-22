@@ -1,84 +1,56 @@
-import { ScrollView, Pressable, } from "react-native";
-import { useRouter } from "expo-router";
-import { useAuthStore } from "@/store/auth.store";
+import React from "react";
+import { ScrollView } from "react-native";
 import { ThemedView } from "@/components/themed-view";
-import { ThemedText } from "@/components/themed-text";
-import { Card, CardContent } from "@/components/ui/card";
-import { useTheme } from "@/hooks/use-theme";
-import { DailyBriefingCard } from "@/components/daily-briefing-card";
-import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import { useCalendarAgenda } from "@/api/calendar";
+import { useTasks } from "@/api/tasks";
+import { useNotes } from "@/api/notes";
+
+// Dashboard Sub-components
+import { DashboardHeader } from "@/components/dashboard/dashboard-header";
+import { MetricsGrid } from "@/components/dashboard/metrics-grid";
+import { DailyBriefingCard } from "@/components/dashboard/daily-briefing-card";
+import { TodayAgenda } from "@/components/dashboard/today-agenda";
+import { FocusTasks } from "@/components/dashboard/focus-tasks";
+import { QuickActions } from "@/components/dashboard/quick-actions";
 
 export default function DashboardScreen() {
-  const user = useAuthStore((s) => s.user);
-  const router = useRouter();
-  const theme = useTheme();
+  const todayStr = new Date().toISOString().split("T")[0];
+
+  // Domain Queries with Automatic Cache Invalidation Synchronization
+  const { data: tasks = [], isLoading: tasksLoading } = useTasks();
+  const { data: notes = [] } = useNotes();
+  const { data: agenda = [], isLoading: agendaLoading } = useCalendarAgenda(todayStr, todayStr);
+
+  // Derived Statistics
+  const pendingTasks = tasks.filter((t) => !t.isCompleted);
+  const priorityTasks = pendingTasks.filter((t) => t.priority === "HIGH" || t.priority === "URGENT");
+  const topFocusTasks = pendingTasks.slice(0, 3);
 
   return (
     <ThemedView className="flex-1 py-2 px-4">
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header section */}
-        <ThemedView className="mb-3">
-          <ThemedText type="sectionTitle" themeColor="text" className="">
-            Welcome back, {user?.firstName || user?.email?.split("@")[0] || "User"}
-          </ThemedText>
-        </ThemedView>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+        {/* Dynamic Greeting Header */}
+        <DashboardHeader />
 
-        {/* Daily AI Briefing Card */}
+        {/* Metric Counter Cards Grid */}
+        <MetricsGrid
+          pendingTasksCount={pendingTasks.length}
+          priorityTasksCount={priorityTasks.length}
+          notesCount={notes.length}
+          agendaCount={agenda.length}
+        />
+
+        {/* AI Daily Briefing Card with Integrated Smart Focus Tips */}
         <DailyBriefingCard />
 
-        {/* AI Second Brain Quick Action Card */}
-        <Pressable onPress={() => router.push("/copilot" as any)}>
-          <Card variant="elevated" className="rounded-2xl mb-6" style={{ backgroundColor: theme.backgroundElement }}>
-            <CardContent className="flex-row items-center p-4">
-              <ThemedView className="w-11 h-11 rounded-full items-center justify-center mr-3" background="backgroundElement">
-                <MaterialDesignIcons name="shimmer" size={24} color="#7CC7A5" />
-              </ThemedView>
-              <ThemedView className="flex-1 mr-2" background="backgroundElement">
-                <ThemedText type="sectionTitle" themeColor="text">
-                  Dayloom AI Copilot
-                </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary" style={{ marginTop: 4 }}>
-                  Query notes, synthesize agenda insights, and manage tasks with AI.
-                </ThemedText>
-              </ThemedView>
-              <MaterialDesignIcons name="chevron-right" size={20} color={theme.textSecondary} />
-            </CardContent>
-          </Card>
-        </Pressable>
+        {/* Today's Agenda Preview Widget (Time-bound events first) */}
+        <TodayAgenda agenda={agenda} isLoading={agendaLoading} />
 
-        {/* Quick action grid */}
-        <ThemedText type="sectionTitle" themeColor="text" className="mb-3">
-          Quick Actions
-        </ThemedText>
-        <ThemedView className="flex-row justify-between mb-4">
-          <Pressable className="flex-1 items-center" onPress={() => router.push("/notes/new" as any)}>
-            <ThemedView background="backgroundSelected" className="w-15 h-15 rounded-full items-center justify-center mb-2">
-              <MaterialDesignIcons name="plus" size={26} color={theme.primary} />
-            </ThemedView>
-            <ThemedText type="smallBold" themeColor="text" className="text-center">
-              New Note
-            </ThemedText>
-          </Pressable>
+        {/* Today's Priority Focus Tasks Widget */}
+        <FocusTasks tasks={topFocusTasks} isLoading={tasksLoading} />
 
-          <Pressable className="flex-1 items-center" onPress={() => router.push("/notes" as any)}>
-            <ThemedView background="backgroundSelected" className="w-15 h-15 rounded-full items-center justify-center mb-2">
-              <MaterialDesignIcons name="note" size={24} color={theme.primary} />
-            </ThemedView>
-            <ThemedText type="smallBold" themeColor="text" className="text-center">
-              Browse Notes
-            </ThemedText>
-          </Pressable>
-
-          <Pressable className="flex-1 items-center" onPress={() => router.push("/tasks" as any)}>
-            <ThemedView background="backgroundSelected" className="w-15 h-15 rounded-full items-center justify-center mb-2">
-              <MaterialDesignIcons name="checkbox-marked" size={24} color={theme.primary} />
-            </ThemedView>
-            <ThemedText type="smallBold" themeColor="text" className="text-center">
-              Tasks
-            </ThemedText>
-          </Pressable>
-        </ThemedView>
-
+        {/* Quick Actions Grid */}
+        <QuickActions />
       </ScrollView>
     </ThemedView>
   );

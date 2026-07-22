@@ -192,21 +192,23 @@ Example: [{"title": "Subtask 1"}, {"title": "Subtask 2"}]`;
   }
 
   // Generates or retrieves cached Daily Productivity Briefing for Dashboard
-  async generateDailySummary(userId: string) {
+  async generateDailySummary(userId: string, force = false) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const existing = await this.prisma.productivitySummary.findUnique({
-      where: {
-        userId_date: {
-          userId,
-          date: today,
+    if (!force) {
+      const existing = await this.prisma.productivitySummary.findUnique({
+        where: {
+          userId_date: {
+            userId,
+            date: today,
+          },
         },
-      },
-    });
+      });
 
-    if (existing) {
-      return { summary: existing.summary, cached: true };
+      if (existing) {
+        return { summary: existing.summary, cached: true };
+      }
     }
 
     const [completedTasks, pendingTasks] = await Promise.all([

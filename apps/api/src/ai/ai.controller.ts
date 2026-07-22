@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Body, Query, UseGuards } from '@nestjs/common';
 import { AiService } from './ai.service';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
@@ -24,8 +24,11 @@ export class AiController {
   }
 
   @Get('productivity-summary')
-  async getDailySummary(@GetUser('id') userId: string) {
-    return this.aiService.generateDailySummary(userId);
+  async getDailySummary(
+    @GetUser('id') userId: string,
+    @Query('force') force?: string,
+  ) {
+    return this.aiService.generateDailySummary(userId, force === 'true');
   }
 
   @Get('recommendations')

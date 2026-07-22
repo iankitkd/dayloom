@@ -1,5 +1,5 @@
 import { api } from "./client";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export type CopilotChatMessage = {
   id?: string;
@@ -54,8 +54,10 @@ export const aiApi = {
   /**
    * Fetch daily productivity summary.
    */
-  getDailySummary: async (): Promise<DailySummaryResponse> => {
-    const response = await api.get<DailySummaryResponse>("/ai/productivity-summary");
+  getDailySummary: async (force = false): Promise<DailySummaryResponse> => {
+    const response = await api.get<DailySummaryResponse>("/ai/productivity-summary", {
+      params: force ? { force: "true" } : {},
+    });
     return response.data;
   },
 
@@ -88,7 +90,17 @@ export const aiApi = {
 export function useDailySummary() {
   return useQuery({
     queryKey: ["ai", "daily-summary"],
-    queryFn: aiApi.getDailySummary,
+    queryFn: () => aiApi.getDailySummary(false),
+  });
+}
+
+export function useRefreshDailySummary() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => aiApi.getDailySummary(true),
+    onSuccess: (data) => {
+      queryClient.setQueryData(["ai", "daily-summary"], data);
+    },
   });
 }
 
