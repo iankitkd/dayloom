@@ -3,19 +3,24 @@ import { AiService } from './ai.service';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
 import { TaskAnalysisDto } from './dtos/task-analysis.dto';
-import { AIChatDto } from './dtos/ai-chat.dto';
+import { CopilotChatDto } from './dtos/copilot-chat.dto';
+
+import { CopilotService } from './copilot.service';
 
 @Controller('ai')
 @UseGuards(JwtAuthGuard)
 export class AiController {
-  constructor(private readonly aiService: AiService) { }
+  constructor(
+    private readonly aiService: AiService,
+    private readonly copilotService: CopilotService,
+  ) { }
 
   @Post('chat')
   async chatCopilot(
     @GetUser('id') userId: string,
-    @Body() dto: AIChatDto,
+    @Body() dto: CopilotChatDto,
   ) {
-    return this.aiService.copilotChat(userId, dto.messages);
+    return this.copilotService.chat(userId, dto.messages);
   }
 
   @Get('productivity-summary')

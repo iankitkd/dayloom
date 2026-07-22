@@ -12,7 +12,6 @@ import {
 import { NotesService } from './notes.service';
 import { CreateNoteDto } from './dtos/create-note.dto';
 import { UpdateNoteDto } from './dtos/update-note.dto';
-import { AskQuestionDto } from './dtos/ask-question.dto';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
 
@@ -57,10 +56,5 @@ export class NotesController {
     @Query('limit') limit?: number,
   ) {
     return this.notesService.searchSemantic(userId, query, limit ? Number(limit) : undefined);
-  }
-
-  @Post('ask')
-  async askSecondBrain(@GetUser('id') userId: string, @Body() dto: AskQuestionDto) {
-    return this.notesService.askSecondBrain(userId, dto.query);
   }
 }

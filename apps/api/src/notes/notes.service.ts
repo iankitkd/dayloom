@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, NotFoundException, InternalServerErrorException, Inject, forwardRef } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AiService } from '@/ai/ai.service';
 import { CreateNoteDto } from './dtos/create-note.dto';
@@ -8,6 +8,7 @@ import { UpdateNoteDto } from './dtos/update-note.dto';
 export class NotesService {
   constructor(
     private prisma: PrismaService,
+    @Inject(forwardRef(() => AiService))
     private aiService: AiService,
   ) { }
 
@@ -190,30 +191,5 @@ export class NotesService {
       console.error('Semantic search query failed:', error);
       throw new InternalServerErrorException('Semantic search failed.');
     }
-  }
-
-  // Contextual RAG Question & Answer.
-  async askSecondBrain(userId: string, query: string) {
-    // 1. Fetch relevant notes
-    const contextNotes = await this.searchSemantic(userId, query, 4);
-
-    // 2. Ask Gemini to answer based on these notes
-    const answer = await this.aiService.answerWithContext(
-      query,
-      contextNotes.map((n) => ({
-        title: n.title,
-        content: this.getPlainText(n.content),
-        createdAt: new Date(n.createdAt),
-      })),
-    );
-
-    return {
-      answer,
-      sources: contextNotes.map((n) => ({
-        id: n.id,
-        title: n.title,
-        similarity: n.similarity,
-      })),
-    };
   }
 }

@@ -1,9 +1,9 @@
 import { IsArray, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
-export class AIChatMessageDto {
+export class CopilotChatMessageDto {
   @IsString()
   @IsNotEmpty()
-  role: 'user' | 'model' | 'assistant';
+  role: 'user' | 'assistant';
 
   @IsString()
   @IsNotEmpty()

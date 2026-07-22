@@ -1,8 +1,7 @@
-import { Injectable, Logger, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable, Logger, HttpException, HttpStatus, Inject, forwardRef } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenAI } from '@google/genai';
 import { PrismaService } from '@/prisma/prisma.service';
-import { CalendarService } from '@/calendar/calendar.service';
 
 @Injectable()
 export class AiService {
@@ -11,8 +10,7 @@ export class AiService {
 
   constructor(
     private configService: ConfigService,
-    private prisma: PrismaService,
-    private calendarService: CalendarService,
+    private prisma: PrismaService
   ) {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY') || '';
     if (!apiKey) {
@@ -190,76 +188,6 @@ Example: [{"title": "Subtask 1"}, {"title": "Subtask 2"}]`;
         { title: 'Draft initial execution plan' },
         { title: 'Review and finalize' },
       ];
-    }
-  }
-
-  // Dayloom Copilot Multi-Turn Chat with RAG over Notes & Agenda context
-  async copilotChat(
-    userId: string,
-    messages: Array<{ role: 'user' | 'model' | 'assistant'; text: string }>,
-  ) {
-    try {
-      const lastUserMsg = messages[messages.length - 1]?.text || '';
-      let notesContext = '';
-      let sources: any[] = [];
-
-      if (lastUserMsg) {
-        try {
-          const queryEmbedding = await this.generateEmbedding(lastUserMsg);
-          const queryEmbeddingStr = `[${queryEmbedding.join(',')}]`;
-          const matchedNotes = await this.prisma.$queryRawUnsafe<any[]>(
-            `SELECT id, title, content, summary, "createdAt", "updatedAt",
-                    1 - (embedding <=> $1::vector) AS similarity
-             FROM notes
-             WHERE "userId" = $2 AND embedding IS NOT NULL
-             ORDER BY embedding <=> $1::vector
-             LIMIT 4`,
-            queryEmbeddingStr,
-            userId,
-          );
-
-          sources = matchedNotes.map((n) => ({
-            id: n.id,
-            title: n.title,
-            similarity: Math.round(Number(n.similarity || 0) * 100) / 100,
-          }));
-
-          if (matchedNotes.length > 0) {
-            notesContext = matchedNotes
-              .map((n) => `- Note "${n.title}": ${n.summary || 'Content matches user prompt'}`)
-              .join('\n');
-          }
-        } catch (e) {
-          this.logger.warn('Copilot semantic notes pre-search skipped:', e);
-        }
-      }
-
-      const todayStr = new Date().toISOString().split('T')[0];
-      const systemInstruction = `You are Dayloom AI Copilot, an intelligent life operating system assistant.
-You help the user manage their notes, tasks, agendas, and scheduling.
-Today's Date: ${todayStr}
-
-Relevant Notes retrieved from the user's Second Brain:
-${notesContext || 'No relevant notes found for this question.'}
-
-Be friendly, conversational, and direct. Use markdown formatting (bold text, bullet points).`;
-
-      const prompt = `${systemInstruction}\n\nUser Question: ${lastUserMsg}`;
-
-      const response = await this.ai.models.generateContent({
-        model: 'gemini-3.1-flash-lite',
-        contents: prompt,
-      });
-
-      const responseText = response.text ? response.text.trim() : 'I received your message.';
-
-      return {
-        text: responseText,
-        sources,
-      };
-    } catch (error) {
-      this.logger.error('Copilot chat failed:', error);
-      throw new HttpException('Copilot chat processing failed.', HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
 

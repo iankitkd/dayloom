@@ -1,21 +1,16 @@
 import {
   Injectable,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
-import { AiService } from '@/ai/ai.service';
 import { CreateTaskDto } from './dtos/create-task.dto';
 import { UpdateTaskDto } from './dtos/update-task.dto';
 import { RecurrencePattern, TaskStatus } from '@repo/db';
-// import { CalendarService } from '@/calendar/calendar.service';
 
 @Injectable()
 export class TasksService {
   constructor(
     private prisma: PrismaService,
-    private aiService: AiService,
-    // private calendarService: CalendarService,
   ) { }
 
   async findAll(

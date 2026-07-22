@@ -71,14 +71,6 @@ export const notesApi = {
     });
     return response.data;
   },
-
-  /**
-   * Query the AI contextual chat assistant.
-   */
-  askSecondBrain: async (query: string): Promise<AskResponse> => {
-    const response = await api.post<AskResponse>("/notes/ask", { query });
-    return response.data;
-  },
 };
 
 // TanStack Query Hooks

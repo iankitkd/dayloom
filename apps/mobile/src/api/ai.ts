@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 
 export type CopilotChatMessage = {
   id?: string;
-  role: "user" | "model" | "assistant";
+  role: "user" | "assistant";
   text: string;
   sources?: Array<{
     id: string;
