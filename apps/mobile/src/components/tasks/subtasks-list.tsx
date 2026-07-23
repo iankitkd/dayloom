@@ -146,9 +146,11 @@ export function SubtasksList({
         );
         queryClient.invalidateQueries({ queryKey: ["tasks", taskId] });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("AI Decompose error:", err);
-      Alert.alert("Error", "Failed to generate AI subtasks breakdown.");
+      if (err?.response?.status !== 429) {
+        Alert.alert("Error", "Failed to generate AI subtasks breakdown.");
+      }
     }
   };
 

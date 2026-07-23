@@ -17,6 +17,7 @@ import { KeyboardStickyView, useKeyboardHandler } from "react-native-keyboard-co
 import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCopilotChat, CopilotChatMessage } from "@/api/ai";
+import { AI_DAILY_LIMIT } from "@/constants/ai";
 
 
 const SUGGESTED_PROMPTS = [
@@ -79,12 +80,16 @@ export default function CopilotScreen() {
       };
 
       setMessages((prev) => [...prev, aiMessage]);
-    } catch (error) {
-      console.error("Copilot chat error:", error);
+    } catch (error: any) {
+      const isRateLimited = error?.response?.status === 429;
+      const errorText = isRateLimited
+        ? error?.response?.data?.message || `Daily AI limit reached (${AI_DAILY_LIMIT} requests per day). Please try again tomorrow!`
+        : "Sorry, I couldn't process your request right now. Please try again.";
+
       const errorMessage: CopilotChatMessage = {
         id: `msg-${Date.now()}-error`,
         role: "assistant",
-        text: "Sorry, I couldn't process your request right now. Please try again.",
+        text: errorText,
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -176,24 +181,6 @@ export default function CopilotScreen() {
               text: "Hello! I am your Dayloom AI Copilot. Ask me anything about your notes, tasks, or calendar schedule."
             }
           })
-          // <ThemedView className="flex-row mb-4 w-full justify-start">
-          //   <ThemedView
-          //     className="w-7 h-7 rounded-full items-center justify-center mr-1 mt-1"
-          //     style={{ backgroundColor: theme.primarySoft }}
-          //   >
-          //     <MaterialDesignIcons name="star-four-points" size={18} color={theme.text} />
-          //   </ThemedView>
-          //   <ThemedView className="flex-1 items-start">
-          //     <ThemedView
-          //       className="rounded-2xl px-4 py-3 max-w-[85%]"
-          //       style={{ backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }}
-          //     >
-          //       <ThemedText type="default" themeColor="text" className="text-[15px] leading-5">
-          //         Hello! I am your Dayloom AI Copilot. Ask me anything about your notes, tasks, or calendar schedule.
-          //       </ThemedText>
-          //     </ThemedView>
-          //   </ThemedView>
-          // </ThemedView>
         }
         ListFooterComponent={
           copilotMutation.isPending ? (

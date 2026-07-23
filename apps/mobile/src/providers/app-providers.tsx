@@ -11,8 +11,14 @@ export const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       staleTime: 1000 * 60 * 5,
-      // gcTime: 1000 * 60 * 10,   
-      // retry: 2, 
+      // gcTime: 1000 * 60 * 10, 
+      retry: (failureCount, error: any) => {
+        // Do NOT retry rate-limited (429) or unauthorized (401) requests
+        if (error?.response?.status === 429 || error?.response?.status === 401) {
+          return false;
+        }
+        return failureCount < 2;
+      },
     },
   },
 });

@@ -133,27 +133,39 @@ export class NotesService {
   // Generates AI summary and embedding vector for a note, and updates database.
   private async generateAiFields(noteId: string, content: any) {
     try {
-      const plainText = this.getPlainText(content);
-      const [summary, embedding] = await Promise.all([
-        this.aiService.generateSummary(plainText),
-        this.aiService.generateEmbedding(plainText),
-      ]);
+      const plainText = this.getPlainText(content).trim();
+      if (!plainText) return;
 
-      const embeddingStr = `[${embedding.join(',')}]`;
+      // Option C: Only generate LLM summary if note content is substantial (>30 chars).
+      // Short notes use text excerpt as summary to optimize AI resource usage.
+      const summaryPromise =
+        plainText.length > 30
+          ? this.aiService.generateSummary(plainText).catch(() => plainText.slice(0, 100))
+          : Promise.resolve(plainText.slice(0, 100));
 
-      // Update summary normally, and update the embedding column using raw query (pgvector format)
-      await this.prisma.note.update({
-        where: { id: noteId },
-        data: { summary },
-      });
+      const embeddingPromise = this.aiService
+        .generateEmbedding(plainText)
+        .catch(() => []);
 
-      await this.prisma.$executeRawUnsafe(
-        `UPDATE notes SET embedding = $1::vector WHERE id = $2`,
-        embeddingStr,
-        noteId,
-      );
+      const [summary, embedding] = await Promise.all([summaryPromise, embeddingPromise]);
+
+      if (summary) {
+        await this.prisma.note.update({
+          where: { id: noteId },
+          data: { summary },
+        });
+      }
+
+      if (embedding && embedding.length > 0) {
+        const embeddingStr = `[${embedding.join(',')}]`;
+        await this.prisma.$executeRawUnsafe(
+          `UPDATE notes SET embedding = $1::vector WHERE id = $2`,
+          embeddingStr,
+          noteId,
+        );
+      }
     } catch (error) {
-      console.error(`Failed to generate AI data for note ID ${noteId}:`, error);
+      console.error(`Failed to generate background AI data for note ID ${noteId}:`, error);
     }
   }
 

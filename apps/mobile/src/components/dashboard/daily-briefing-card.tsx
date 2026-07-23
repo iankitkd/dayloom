@@ -1,11 +1,12 @@
 import React from "react";
-import { View, Pressable, ActivityIndicator } from "react-native";
+import { View, Pressable, ActivityIndicator, Alert } from "react-native";
 import { Card, CardContent } from "@/components/ui/card";
 import { ThemedText } from "@/components/themed-text";
 import { MarkdownText } from "@/components/content/markdown-text";
 import { useTheme } from "@/hooks/use-theme";
 import { useRouter } from "expo-router";
 import { useDailySummary, useRefreshDailySummary, useSmartRecommendations } from "@/api/ai";
+import { AI_DAILY_LIMIT } from "@/constants/ai";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { DailyBriefingSkeleton } from "./dashboard-skeleton";
 
@@ -17,6 +18,13 @@ export function DailyBriefingCard() {
   const { data: recommendations = [], isLoading: isRecsLoading } = useSmartRecommendations();
 
   const isBusy = isSummaryLoading || refreshMutation.isPending;
+
+  const handleRefresh = async () => {
+    try {
+      await refreshMutation.mutateAsync();
+    } catch (err) {
+    }
+  };
 
   return (
     <Card
@@ -56,7 +64,7 @@ export function DailyBriefingCard() {
             </View> */}
 
             <Pressable
-              onPress={() => refreshMutation.mutate()}
+              onPress={handleRefresh}
               disabled={isBusy}
               className="w-7 h-7 rounded-full items-center justify-center active:opacity-75 border"
               style={{

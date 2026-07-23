@@ -53,7 +53,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         user: null,
       });
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   },
 

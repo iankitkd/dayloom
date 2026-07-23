@@ -15,6 +15,8 @@ import { UpdateNoteDto } from './dtos/update-note.dto';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
 
+import { Throttle } from '@nestjs/throttler';
+
 @Controller('notes')
 @UseGuards(JwtAuthGuard)
 export class NotesController {
@@ -49,6 +51,7 @@ export class NotesController {
     return this.notesService.remove(id, userId);
   }
 
+  @Throttle({ ai: {} })
   @Get('search/semantic')
   async searchSemantic(
     @GetUser('id') userId: string,

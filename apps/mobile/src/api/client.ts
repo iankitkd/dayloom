@@ -1,3 +1,4 @@
+import { Alert } from "react-native";
 import {
   getAccessToken,
   getRefreshToken,
@@ -62,10 +63,32 @@ const processQueue = (error: any, token: string | null = null) => {
   failedQueue = [];
 };
 
+let lastAlertTimestamp = 0;
+const ALERT_COOLDOWN_MS = 3000;
+
+function showRateLimitAlert(title: string, message: string) {
+  const now = Date.now();
+  if (now - lastAlertTimestamp < ALERT_COOLDOWN_MS) {
+    return;
+  }
+  lastAlertTimestamp = now;
+  Alert.alert(title, message);
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+
+    // Handle 429 Rate Limit responses globally with debouncing for parallel calls
+    if (error.response && error.response.status === 429) {
+      const msg = error.response.data?.message || "Rate limit exceeded. Please wait before trying again.";
+      // Avoid duplicate alert if already handled by chat or auth forms
+      if (!originalRequest.url?.includes("/ai/chat") && !originalRequest.url?.includes("/auth/")) {
+        showRateLimitAlert("Too Many Requests", msg);
+      }
+      return Promise.reject(error);
+    }
 
     // Skip retry logic for login/register/oauth endpoints or if request was already retried
     if (

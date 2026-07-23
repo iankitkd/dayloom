@@ -9,8 +9,9 @@ A modern, full-stack **AI-powered productivity platform** that helps users manag
 - 🤖 Google Gemini Function Calling with Native Tool Calling
 - 🔍 Semantic Search powered by pgvector & RAG
 - 📱 Cross-platform React Native mobile application
-- ⚡ Optimistic UI with TanStack Query
+- ⚡ Optimistic UI with TanStack Query & Loading Skeletons
 - 🔐 JWT Authentication with Refresh Token Rotation
+- 🛡️ Multi-Tier API Rate Limiting (Global, Auth Brute-Force, Daily User AI Quotas)
 - 📅 Google Calendar Integration
 
 ---
@@ -28,7 +29,7 @@ A modern, full-stack **AI-powered productivity platform** that helps users manag
 ┌───────────────────▼────────────────────────┐
 │               NestJS Backend               │
 │                                            │
-│  • Authentication                          │
+│  • Authentication & Rate Limiting Guard    │
 │  • Tasks & Projects                        │
 │  • Notes & Semantic Search                 │
 │  • Calendar Integration                    │
@@ -47,7 +48,8 @@ A modern, full-stack **AI-powered productivity platform** that helps users manag
 ### 📱 Frontend (Mobile App)
 * **Framework**: React Native & Expo (managed workflow with Expo Router file-based navigation).
 * **Styling**: TailwindCSS via NativeWind (utility-first, responsive dark/light theme styling).
-* **State & Caching**: TanStack Query & Axios (custom interceptors for silent token rotation).
+* **State & Caching**: TanStack Query & Axios (custom interceptors for silent token rotation, 429 rate limit alert debouncing).
+* **UI & Skeletons**: Theme-aware animated loading skeleton components for non-blocking UI state transitions.
 * **UI & Keyboard**: React Native Keyboard Controller (occlusion-free text input avoiding views).
 
 ### ⚙️ Backend (API Service)
@@ -55,6 +57,7 @@ A modern, full-stack **AI-powered productivity platform** that helps users manag
 * **Database & ORM**: PostgreSQL & Prisma ORM.
 * **Vector Search**: PostgreSQL `pgvector` extension for storing and querying 768-dimension embeddings.
 * **Authentication**: JWT Auth (Access/Refresh Token Rotation, Fingerprinting) & Google OAuth 2.0.
+* **Rate Limiting**: Multi-tier `@nestjs/throttler` pipeline for global API protection, strict auth brute-force prevention, and user-bound daily AI quotas.
 * **AI Provider**: Google Gemini API for LLM inference and text embeddings.
 
 ---
@@ -64,6 +67,8 @@ A modern, full-stack **AI-powered productivity platform** that helps users manag
 ### 🔐 1. Authentication & Security
 * **JWT Access & Refresh Token Rotation**: Secure session management using short-lived Access Tokens and long-lived Refresh Tokens with silent background rotation via custom Axios interceptors.
 * **Google OAuth 2.0 Integration**: Native Google Sign-In with server-side authentication code exchange and automatic user profile creation.
+* **Strict Auth Rate Limiting**: Dedicated auth throttler guard enforcing a **5 requests / minute** limit on auth routes to block password brute-forcing.
+* **Global API Protection**: Application-wide `@nestjs/throttler` guard protecting all CRUD endpoints with a **100 requests / minute** rate limit to safeguard database and server compute.
 * **Secure Token Storage**: Encrypted token persistence on mobile devices using Expo `SecureStore`.
 * **Protected Routes & Session Fingerprinting**: NestJS `JwtAuthGuard` pipeline for API endpoints and protected layout route group (`(protected)`) on mobile.
 
@@ -83,6 +88,8 @@ A modern, full-stack **AI-powered productivity platform** that helps users manag
 * **Task Decomposition**: Automatically breaks down complex task prompts into actionable subtasks.
 * **Note Summarization**: Generates background summaries for notes upon content changes.
 * **Daily Briefing**: Synthesizes daily completed vs pending workload.
+<!-- * **User-Bound AI Quota Rate Limiting**: Custom `CustomThrottlerGuard` enforcing a **20 requests / 24 hours** limit per user account across all AI endpoints (`/ai/chat`, `/ai/productivity-summary`, `/ai/recommendations`, `/ai/tasks/decompose`, `/ai/tasks/prioritize`, `/notes/search/semantic`). -->
+<!-- * **Debounced Mobile UX & Retry Suppression**: Mobile client Axios interceptor with 3s alert debouncing and TanStack Query `429` retry suppression for clean, single-dialog rate limit error handling. -->
 
 ---
 

@@ -1,14 +1,15 @@
 import { Controller, Post, Get, Body, Query, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AiService } from './ai.service';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
 import { TaskAnalysisDto } from './dtos/task-analysis.dto';
 import { CopilotChatDto } from './dtos/copilot-chat.dto';
-
 import { CopilotService } from './copilot.service';
 
 @Controller('ai')
 @UseGuards(JwtAuthGuard)
+@Throttle({ ai: {} })
 export class AiController {
   constructor(
     private readonly aiService: AiService,

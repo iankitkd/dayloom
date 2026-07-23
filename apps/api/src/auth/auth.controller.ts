@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { SignupDto } from './dtos/signup.dto';
 import { LoginDto } from './dtos/login.dto';
@@ -13,12 +14,14 @@ export class AuthController {
   constructor(private authService: AuthService) { }
 
   @Public()
+  @Throttle({ auth: {} })
   @Post('signup')
   async signup(@Body() signupDto: SignupDto) {
     return this.authService.signup(signupDto);
   }
 
   @Public()
+  @Throttle({ auth: {} })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() loginDto: LoginDto) {
@@ -26,6 +29,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ auth: {} })
   @Post('google')
   @HttpCode(HttpStatus.OK)
   async googleLogin(@Body() googleLoginDto: GoogleLoginDto) {

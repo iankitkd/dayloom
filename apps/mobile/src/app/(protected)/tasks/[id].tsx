@@ -253,9 +253,11 @@ export default function TaskDetailScreen() {
       setPriority(result.priority);
       setAiReason(result.reason);
       Alert.alert("AI Prioritized", `AI suggested priority: ${result.priority}`);
-    } catch (err) {
+    } catch (err: any) {
       console.error("AI Prioritize error:", err);
-      Alert.alert("Error", "Failed to get AI recommendation.");
+      if (err?.response?.status !== 429) {
+        Alert.alert("Error", "Failed to get AI recommendation.");
+      }
     }
   };
 
