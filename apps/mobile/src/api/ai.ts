@@ -47,7 +47,7 @@ export const aiApi = {
    * Send multi-turn conversation messages to Dayloom Copilot.
    */
   chatCopilot: async (messages: CopilotChatMessage[]): Promise<CopilotResponse> => {
-    const response = await api.post<CopilotResponse>("/ai/chat", { messages });
+    const response = await api.post<CopilotResponse>("/ai/chat", { messages }, { timeout: 60000 });
     return response.data;
   },
 
@@ -57,6 +57,7 @@ export const aiApi = {
   getDailySummary: async (force = false): Promise<DailySummaryResponse> => {
     const response = await api.get<DailySummaryResponse>("/ai/productivity-summary", {
       params: force ? { force: "true" } : {},
+      timeout: 60000,
     });
     return response.data;
   },
@@ -65,7 +66,7 @@ export const aiApi = {
    * Fetch smart context recommendations.
    */
   getRecommendations: async (): Promise<SmartRecommendation[]> => {
-    const response = await api.get<SmartRecommendation[]>("/ai/recommendations");
+    const response = await api.get<SmartRecommendation[]>("/ai/recommendations", { timeout: 30000 });
     return response.data;
   },
 
@@ -73,7 +74,11 @@ export const aiApi = {
    * Decompose task into subtasks.
    */
   decomposeTask: async (title: string, description?: string): Promise<SubtaskDecomposition> => {
-    const response = await api.post<SubtaskDecomposition>("/ai/tasks/decompose", { title, description });
+    const response = await api.post<SubtaskDecomposition>(
+      "/ai/tasks/decompose",
+      { title, description },
+      { timeout: 60000 }
+    );
     return response.data;
   },
 
@@ -81,7 +86,11 @@ export const aiApi = {
    * AI Task Prioritization recommendation.
    */
   prioritizeTask: async (title: string, description?: string): Promise<PrioritizeTaskResponse> => {
-    const response = await api.post<PrioritizeTaskResponse>("/ai/tasks/prioritize", { title, description });
+    const response = await api.post<PrioritizeTaskResponse>(
+      "/ai/tasks/prioritize",
+      { title, description },
+      { timeout: 60000 }
+    );
     return response.data;
   },
 };

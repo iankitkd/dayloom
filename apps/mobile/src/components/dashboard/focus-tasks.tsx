@@ -5,6 +5,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useRouter } from "expo-router";
 import { Task, TaskPriority, useUpdateTask } from "@/api/tasks";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import { FocusTasksSkeleton } from "./dashboard-skeleton";
 
 interface FocusTasksProps {
   tasks: Task[];
@@ -54,7 +55,7 @@ export function FocusTasks({ tasks, isLoading }: FocusTasksProps) {
       </View>
 
       {isLoading ? (
-        <ActivityIndicator size="small" color={theme.primary} className="py-4" />
+        <FocusTasksSkeleton />
       ) : tasks.length > 0 ? (
         <View className="gap-2">
           {tasks.map((t) => {

@@ -1,10 +1,11 @@
-import { View, Pressable, ActivityIndicator } from "react-native";
+import { View, Pressable } from "react-native";
 import { Card } from "@/components/ui/card";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { useRouter } from "expo-router";
 import { CalendarAgendaItem } from "@/api/calendar";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import { TodayAgendaSkeleton } from "./dashboard-skeleton";
 
 interface TodayAgendaProps {
   agenda: CalendarAgendaItem[];
@@ -32,7 +33,7 @@ export function TodayAgenda({ agenda, isLoading }: TodayAgendaProps) {
       </View>
 
       {isLoading ? (
-        <ActivityIndicator size="small" color={theme.primary} className="py-4" />
+        <TodayAgendaSkeleton />
       ) : agenda.length > 0 ? (
         <View className="gap-2">
           {agenda.slice(0, 3).map((item) => (

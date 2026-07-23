@@ -7,6 +7,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useRouter } from "expo-router";
 import { useDailySummary, useRefreshDailySummary, useSmartRecommendations } from "@/api/ai";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import { DailyBriefingSkeleton } from "./dashboard-skeleton";
 
 export function DailyBriefingCard() {
   const theme = useTheme();
@@ -74,7 +75,7 @@ export function DailyBriefingCard() {
 
         {/* Summary Content */}
         {isBusy ? (
-          <ActivityIndicator size="small" color={theme.primary} className="py-4" />
+          <DailyBriefingSkeleton />
         ) : (
           <View className="mb-2">
             <MarkdownText content={summaryData?.summary || "Ready to conquer your tasks today!"} />

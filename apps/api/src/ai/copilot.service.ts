@@ -69,7 +69,9 @@ Guidelines:
       );
 
       if (functionCalls && functionCalls.length > 0) {
-        // Execute tool calls
+        const toolOutputs: Array<{ name: string; output: any }> = [];
+
+        // Execute all tool calls requested by Gemini
         for (const callPart of functionCalls) {
           const fc = callPart.functionCall;
           if (!fc || !fc.name) continue;
@@ -84,20 +86,30 @@ Guidelines:
             sources = [...sources, ...toolResult.sources];
           }
 
-          // Follow up with Gemini sending the tool execution output
-          const followUpPrompt = `${prompt}\n\n[Tool Executed]: "${fc.name}"\n[Tool Output]: ${JSON.stringify(
-            toolResult.output
-          )}\n\nNow, provide a helpful and direct Markdown response to the user based on this tool result:`;
-
-          const followUpResponse = await this.ai.models.generateContent({
-            model: "gemini-3.1-flash-lite",
-            contents: followUpPrompt,
+          toolOutputs.push({
+            name: fc.name,
+            output: toolResult.output,
           });
-
-          responseText = followUpResponse.text
-            ? followUpResponse.text.trim()
-            : `Action "${fc.name}" executed successfully.`;
         }
+
+        // Single follow up with Gemini sending all combined tool outputs
+        const toolResultsText = toolOutputs
+          .map(
+            (t) =>
+              `[Tool Executed]: "${t.name}"\n[Tool Output]: ${JSON.stringify(t.output)}`
+          )
+          .join("\n\n");
+
+        const followUpPrompt = `${prompt}\n\n${toolResultsText}\n\nNow, provide a helpful, comprehensive, and direct Markdown response to the user based on these tool results:`;
+
+        const followUpResponse = await this.ai.models.generateContent({
+          model: "gemini-3.1-flash-lite",
+          contents: followUpPrompt,
+        });
+
+        responseText = followUpResponse.text
+          ? followUpResponse.text.trim()
+          : `Actions executed successfully.`;
       } else {
         // Direct answer (no tool needed)
         responseText = response.text

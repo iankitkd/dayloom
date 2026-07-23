@@ -18,10 +18,15 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCopilotChat, CopilotChatMessage } from "@/api/ai";
 
+
 const SUGGESTED_PROMPTS = [
   "What's on my schedule today?",
-  "Summarize my recent notes",
   "What are my highest priority tasks?",
+  "Summarize my recent notes",
+  "Give me my daily briefing",
+  "Create a task to review my resume tomorrow",
+  "Add a note about today's meeting",
+  "How can I be more productive today?",
 ];
 
 export default function CopilotScreen() {

@@ -28,6 +28,7 @@ import { KeyboardStickyView, useKeyboardHandler } from "react-native-keyboard-co
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { Button } from "@/components/ui/button";
+import { NoteDetailSkeleton } from "@/components/notes/note-detail-skeleton";
 
 type ToolBarActionType = "add" | "up" | "down" | "delete";
 
@@ -318,11 +319,7 @@ export default function NoteDetailScreen() {
   }
 
   if (loading) {
-    return (
-      <ThemedView className="flex-1 justify-center items-center">
-        <ActivityIndicator size="large" color={theme.primary} />
-      </ThemedView>
-    );
+    return <NoteDetailSkeleton />;
   }
 
   return (

@@ -3,7 +3,6 @@ import {
   View,
   ScrollView,
   Pressable,
-  ActivityIndicator,
   Alert,
   RefreshControl,
 } from "react-native";
@@ -18,6 +17,7 @@ import { ThemedText } from "@/components/themed-text";
 import { useCalendarAgenda, useConnectGoogle } from "@/api/calendar";
 import { authApi } from "@/api/auth";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";
+import { CalendarAgendaSkeleton } from "@/components/calendar/calendar-skeleton";
 import { Button } from "@/components/ui/button";
 
 export default function CalendarScreen() {
@@ -214,7 +214,7 @@ export default function CalendarScreen() {
           </ThemedText>
 
           {isLoading ? (
-            <ActivityIndicator size="small" color={theme.primary} className="py-8" />
+            <CalendarAgendaSkeleton />
           ) : selectedDayEvents.length === 0 ? (
             <View className="py-12 items-center justify-center">
               <MaterialDesignIcons name="calendar-blank" size={40} color={theme.border} />

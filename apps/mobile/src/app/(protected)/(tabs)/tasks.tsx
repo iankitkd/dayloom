@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, ScrollView, Pressable, TextInput, ActivityIndicator } from "react-native";
+import { View, ScrollView, TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
@@ -10,6 +10,7 @@ import { KanbanBoard } from "@/components/tasks/kanban-board";
 import { FilterSheet } from "@/components/tasks/filter-sheet";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { Button } from "@/components/ui/button";
+import { TasksListSkeleton } from "@/components/tasks/tasks-skeleton";
 
 export default function TasksScreen() {
   const router = useRouter();
@@ -165,9 +166,7 @@ export default function TasksScreen() {
       {/* Main Board Workspace */}
       {
         isLoading ? (
-          <View className="flex-1 justify-center items-center">
-            <ActivityIndicator size="large" color={theme.primary} />
-          </View>
+          <TasksListSkeleton />
         ) : viewMode === "kanban" ? (
           <View className="flex-1 p-4">
             <KanbanBoard

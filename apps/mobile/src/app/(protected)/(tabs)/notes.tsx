@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import {
   FlatList,
   Pressable,
-  ActivityIndicator,
   TextInput,
 } from "react-native";
 import { useRouter } from "expo-router";
@@ -11,6 +10,7 @@ import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/button";
 import { Note, useNotes } from "@/api/notes";
 import { NoteCard } from "@/components/notes/note-card";
+import { NotesListSkeleton } from "@/components/notes/notes-skeleton";
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 import { useTheme } from "@/hooks/use-theme";
 
@@ -96,12 +96,7 @@ export default function NotesScreen() {
 
       {/* Notes List */}
       {isLoading ? (
-        <ThemedView className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color={theme.primary} />
-          <ThemedText type="default" themeColor="textSecondary" className="mt-3">
-            Retrieving notes...
-          </ThemedText>
-        </ThemedView>
+        <NotesListSkeleton />
       ) : (
         <FlatList
           data={notes}

@@ -23,6 +23,7 @@ import { useAiPrioritizeTask } from "@/api/ai";
 
 import { useTheme } from "@/hooks/use-theme";
 import { AppHeader } from "@/components/app-header";
+import { TaskDetailSkeleton } from "@/components/tasks/task-detail-skeleton";
 import { Button } from "@/components/ui/button";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 
@@ -259,11 +260,7 @@ export default function TaskDetailScreen() {
   };
 
   if (loading) {
-    return (
-      <ThemedView className="flex-1 justify-center items-center">
-        <ActivityIndicator size="large" color={theme.primary} />
-      </ThemedView>
-    );
+    return <TaskDetailSkeleton />;
   }
 
   return (
