@@ -6,7 +6,7 @@ import {
 } from "@/lib/auth";
 import { useAuthStore } from "@/store/auth.store";
 import axios, { create } from "axios";
-import Constants from "expo-constants";
+// import Constants from "expo-constants";
 
 // Helper to determine the local machine IP dynamically.
 // This allows physical devices and simulators to hit the local NestJS server in development.
@@ -15,10 +15,12 @@ const getBaseUrl = () => {
     return process.env.EXPO_PUBLIC_API_URL;
   }
 
+  throw new Error("EXPO_PUBLIC_API_URL is not added in environment variable");
+
   // expoConfig?.hostUri is e.g. "192.168.1.5:8081"
-  const debuggerHost = Constants.expoConfig?.hostUri;
-  const ip = debuggerHost ? debuggerHost.split(":")[0] : "localhost";
-  return `http://${ip}:3000`;
+  // const debuggerHost = Constants.expoConfig?.hostUri;
+  // const ip = debuggerHost ? debuggerHost.split(":")[0] : "localhost";
+  // return `http://${ip}:3000`;
 };
 
 const BASE_URL = getBaseUrl();

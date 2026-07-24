@@ -1,50 +1,84 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: var(--color-background);
+  --color-background-element: var(--color-background-element);
+  --color-background-selected: var(--color-background-selected);
+  --color-border: var(--color-border);
+  --color-text: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-primary: var(--color-primary);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-primary: #10B981;
+  --color-primary-hover: #059669;
+  --color-primary-soft: #ECFDF5;
+
+  --color-ai: #7C3AED;
+
+  --color-accent: #F97316;
+
+  --color-background: #F8FAF9;
+  --color-background-element: #FFFFFF;
+
+  --color-text: #0F172A;
+  --color-text-secondary: #475569;
+
+  --color-border: #E2E8F0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --color-primary: #34D399;
+  --color-primary-hover: #10B981;
+  --color-primary-soft: #064E3B;
+
+  --color-ai: #8B5CF6;
+
+  --color-accent: #FB923C;
+
+  --color-background: #090D12;
+  --color-background-element: #141C26;
+
+  --color-text: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+
+  --color-border: #293548;
 }
 
-html,
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  max-width: 100vw;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  min-height: 100vh;
   overflow-x: hidden;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+::-webkit-scrollbar-track {
+  background: var(--color-background);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
 }
 
-.imgDark {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-
-  .imgLight {
-    display: none;
-  }
-  .imgDark {
-    display: unset;
-  }
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
 }
