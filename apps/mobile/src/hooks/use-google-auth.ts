@@ -43,7 +43,7 @@ export function useGoogleAuth() {
 
       const data = await authApi.googleLogin(idToken);
       const { user, accessToken, refreshToken } = data;
-      setAuth(user, accessToken, refreshToken);
+      await setAuth(user, accessToken, refreshToken);
 
       // Silently sync calendar tokens on login using the authorization code
       if (serverAuthCode) {

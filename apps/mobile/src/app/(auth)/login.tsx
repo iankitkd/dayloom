@@ -32,7 +32,7 @@ type FormData = z.infer<typeof schema>;
 export default function LoginScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const setAuth = useAuthStore((s) => s.setAuth);
+  const { user, isInitialized, setAuth } = useAuthStore();
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -41,8 +41,14 @@ export default function LoginScreen() {
   useEffect(() => {
     setIsLoading(googleIsLoading);
     setAuthError(googleAuthError);
-  }, [googleAuthError, googleIsLoading])
+  }, [googleAuthError, googleIsLoading]);
 
+  // If session is restored and user is already authenticated, redirect to protected area
+  useEffect(() => {
+    if (isInitialized && user) {
+      router.replace("/(protected)/(tabs)");
+    }
+  }, [isInitialized, user, router]);
 
   const {
     control,
@@ -62,7 +68,7 @@ export default function LoginScreen() {
     try {
       const res = await authApi.login(data);
       const { user, accessToken, refreshToken } = res;
-      setAuth(user, accessToken, refreshToken);
+      await setAuth(user, accessToken, refreshToken);
       router.replace("/(protected)/(tabs)");
     } catch (error: any) {
       setAuthError(

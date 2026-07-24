@@ -2,9 +2,13 @@ import { useAuthStore } from "@/store/auth.store";
 import { Redirect, Stack } from "expo-router";
 
 export default function ProtectedLayout() {
-  const user = useAuthStore((s) => s.user);
+  const { user, isInitialized } = useAuthStore();
 
-  // Keep sure that if user is not logged in on app startup, redirect to login page
+  // Wait until auth state initialization finishes before deciding to redirect
+  if (!isInitialized) {
+    return null;
+  }
+
   if (!user) {
     return <Redirect href="/(auth)/login" />;
   }

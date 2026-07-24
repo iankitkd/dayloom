@@ -17,8 +17,8 @@ type AuthState = {
   user: User | null;
   isInitialized: boolean;
 
-  setAuth: (user: User, token: string, refreshToken?: string) => void;
-  logout: () => void;
+  setAuth: (user: User, token: string, refreshToken?: string) => Promise<void>;
+  logout: () => Promise<void>;
   setInitialized: (val: boolean) => void;
 };
 
@@ -26,11 +26,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isInitialized: false,
 
-  setAuth: (user, token, refreshToken) => {
-    // Save access token securely in the background
-    saveAccessToken(token);
+  setAuth: async (user, token, refreshToken) => {
+    // Save tokens securely before setting user state
+    await saveAccessToken(token);
     if (refreshToken) {
-      saveRefreshToken(refreshToken);
+      await saveRefreshToken(refreshToken);
     }
     set({
       user,
@@ -47,8 +47,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         await GoogleSignin.signOut();
       }
 
-      // Clear storage in the background
-      deleteTokens();
+      await deleteTokens();
       set({
         user: null,
       });

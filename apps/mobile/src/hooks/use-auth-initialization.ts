@@ -17,7 +17,7 @@ export function useAuthInitialization() {
       if (accessToken || refreshToken) {
         const user = await authApi.getMe();
         const latestToken = (await getAccessToken()) || accessToken || "";
-        setAuth(user, latestToken);
+        await setAuth(user, latestToken);
       }
     } catch (error: any) {
       console.warn("Failed to restore session automatically:", error);

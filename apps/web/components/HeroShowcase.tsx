@@ -179,6 +179,24 @@ export function HeroShowcase() {
   const [activeMobileScreenId, setActiveMobileScreenId] = useState(defaultMobileScreen.id);
   const activeMobileScreen = mobileScreens.find((s) => s.id === activeMobileScreenId) ?? defaultMobileScreen;
 
+  const activeMobileIndex = mobileScreens.findIndex((s) => s.id === activeMobileScreenId);
+
+  const handleSwipeLeft = () => {
+    const nextIndex = (activeMobileIndex + 1) % mobileScreens.length;
+    const nextScreen = mobileScreens[nextIndex];
+    if (nextScreen) {
+      setActiveMobileScreenId(nextScreen.id);
+    }
+  };
+
+  const handleSwipeRight = () => {
+    const prevIndex = (activeMobileIndex - 1 + mobileScreens.length) % mobileScreens.length;
+    const prevScreen = mobileScreens[prevIndex];
+    if (prevScreen) {
+      setActiveMobileScreenId(prevScreen.id);
+    }
+  };
+
   return (
     <div className="mt-16 sm:mt-20 relative max-w-6xl mx-auto flex flex-col items-center justify-center">
 
@@ -212,25 +230,38 @@ export function HeroShowcase() {
         {/* Mobile Active Phone Screen */}
         <motion.div
           key={activeMobileScreen.id}
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.2}
+          onDragEnd={(_, info) => {
+            const swipeThreshold = 50;
+            const velocityThreshold = 200;
+            if (info.offset.x < -swipeThreshold || info.velocity.x < -velocityThreshold) {
+              handleSwipeLeft();
+            } else if (info.offset.x > swipeThreshold || info.velocity.x > velocityThreshold) {
+              handleSwipeRight();
+            }
+          }}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.3 }}
-          className="relative w-64 rounded-[38px] p-2.5 bg-linear-to-b from-border via-background-element to-border shadow-2xl border border-border"
+          className="relative w-64 rounded-[38px] p-2.5 bg-linear-to-b from-border via-background-element to-border shadow-2xl border border-border touch-pan-y cursor-grab active:cursor-grabbing select-none"
         >
           <div className="rounded-[30px] overflow-hidden bg-background aspect-9/19.5 border border-border relative">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 h-4 w-28 bg-background z-20 rounded-b-xl" />
+            {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 h-4 w-28 bg-background z-20 rounded-b-xl" /> */}
             <Image
               src={`/screenshots/${themeFolder}/${activeMobileScreen.imageName}`}
               alt={activeMobileScreen.label}
               fill
               sizes="260px"
-              className="object-cover object-top"
+              className="object-cover object-top pointer-events-none select-none"
               priority
+              draggable={false}
             />
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-background-element/90 backdrop-blur-md px-3 py-1 rounded-full border border-border text-[10px] font-bold text-text flex items-center gap-1.5 shadow-md">
+            {/* <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-background-element/90 backdrop-blur-md px-3 py-1 rounded-full border border-border text-[10px] font-bold text-text flex items-center gap-1.5 shadow-md">
               <activeMobileScreen.icon className="w-3 h-3 text-primary" />
               <span>{activeMobileScreen.label} ({activeMobileScreen.tag})</span>
-            </div>
+            </div> */}
           </div>
         </motion.div>
       </div>

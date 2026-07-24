@@ -1,17 +1,23 @@
 import * as SecureStore from "expo-secure-store";
+// import { Platform } from "react-native";
 
 const ACCESS_TOKEN_KEY = "user_access_token";
 const REFRESH_TOKEN_KEY = "user_refresh_token";
 
 let cachedAccessToken: string | null = null;
+let cachedRefreshToken: string | null = null;
+
+// On iOS, specify WHEN_UNLOCKED keychain access. On Android, pass undefined to avoid KeyStore errors.
+// const storeOptions =
+//   Platform.OS === "ios"
+//     ? { keychainAccessible: SecureStore.WHEN_UNLOCKED }
+//     : undefined;
 
 // Manage Access Token
 export async function saveAccessToken(token: string): Promise<void> {
-  cachedAccessToken = token;
   try {
-    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token, {
-      keychainAccessible: SecureStore.WHEN_UNLOCKED,
-    });
+    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token);
+    cachedAccessToken = token;
   } catch (error) {
     console.error("Failed to encrypt and store access token:", error);
   }
@@ -43,17 +49,21 @@ export async function deleteAccessToken(): Promise<void> {
 // Manage Refresh Token
 export async function saveRefreshToken(token: string): Promise<void> {
   try {
-    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token, {
-      keychainAccessible: SecureStore.WHEN_UNLOCKED,
-    });
+    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token);
+    cachedRefreshToken = token;
   } catch (error) {
     console.error("Failed to encrypt and store refresh token:", error);
   }
 }
 
 export async function getRefreshToken(): Promise<string | null> {
+  if (cachedRefreshToken) {
+    return cachedRefreshToken;
+  }
   try {
-    return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+    const token = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+    cachedRefreshToken = token;
+    return token;
   } catch (error) {
     console.error("Failed to decrypt and read refresh token:", error);
     return null;
@@ -61,6 +71,7 @@ export async function getRefreshToken(): Promise<string | null> {
 }
 
 export async function deleteRefreshToken(): Promise<void> {
+  cachedRefreshToken = null;
   try {
     await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
   } catch (error) {
@@ -72,24 +83,27 @@ export async function deleteRefreshToken(): Promise<void> {
 export async function saveTokens(
   accessToken: string,
   refreshToken: string,
-) {
-  Promise.all([
-    await saveAccessToken(accessToken),
-    await saveRefreshToken(refreshToken)
-  ])
+): Promise<void> {
+  await Promise.all([
+    saveAccessToken(accessToken),
+    saveRefreshToken(refreshToken),
+  ]);
 }
 
-export async function getTokens() {
+export async function getTokens(): Promise<{
+  accessToken: string | null;
+  refreshToken: string | null;
+}> {
   const [accessToken, refreshToken] = await Promise.all([
-    await getAccessToken(),
-    await getRefreshToken()
+    getAccessToken(),
+    getRefreshToken(),
   ]);
   return { accessToken, refreshToken };
 }
 
-export async function deleteTokens() {
-  Promise.all([
+export async function deleteTokens(): Promise<void> {
+  await Promise.all([
     deleteAccessToken(),
-    deleteRefreshToken()
-  ])
+    deleteRefreshToken(),
+  ]);
 }

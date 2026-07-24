@@ -6,7 +6,7 @@ export const APP_CONFIG = {
   apkUrl: "https://github.com/iankitkd/dayloom/releases/download/v1.0.0/dayloom-v1.0.0.apk",
   version: "v1.0.0",
   releaseDate: "July 2026",
-  fileSize: "28.4 MB",
+  fileSize: "102.65 MB",
   platform: "Android 8.0+",
   githubUrl: "https://github.com/iankitkd/dayloom",
   comingSoonText: "Coming Soon",
